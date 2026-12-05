@@ -1,0 +1,1781 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autopilot — Lichess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#090b0e;--surface:#11151b;--surface-2:#181e26;--surface-3:#202833;--border:#232c37;--border-hi:#344252;--text:#eef2f6;--text-dim:#8a99ad;--text-muted:#566375;--accent:#38bdf8;--accent-dim:rgba(56,189,248,.14);--mint:#34d399;--amber:#fbbf24;--red:#f87171;--sq-l:#cbd5e1;--sq-d:#475569;--radius:12px}
+  [data-theme="emerald"]{--sq-l:#dce5dc;--sq-d:#537a5a}
+  [data-theme="walnut"]{--sq-l:#e6d5c1;--sq-d:#8c6239}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Anuphan',system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .app{display:flex;flex-direction:column;min-height:100vh;max-width:1240px;margin:0 auto;padding:0 20px 24px}
+  header{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--border)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+  .logo-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .badge{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em}
+  .badge.on{background:rgba(52,211,153,.15);color:var(--mint);border-color:rgba(52,211,153,.4)}
+  .badge.warn{background:rgba(251,191,36,.15);color:var(--amber);border-color:rgba(251,191,36,.4)}
+  .badge.err{background:rgba(248,113,113,.15);color:var(--red);border-color:rgba(248,113,113,.4)}
+  .grow{flex:1}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;transition:all .15s}
+  .icon-btn:hover{background:var(--surface-2);border-color:var(--border-hi)}
+  .icon-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+  main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,420px);gap:24px;padding-top:20px;flex:1;align-items:start}
+  .board-col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .player-bar{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border)}
+  .player-bar.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-dim)}
+  .p-info{display:flex;align-items:center;gap:8px;min-width:0}
+  .p-dot{width:8px;height:8px;border-radius:50%;background:var(--text-muted)}
+  #who-white .p-dot{background:#f8fafc}
+  #who-black .p-dot{background:#0f172a;border:1px solid #64748b}
+  .p-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .captured{font-size:13px;color:var(--text-muted);letter-spacing:-1px}
+  .mat-diff{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mint)}
+  .clock{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface-2)}
+  .clock.low{color:var(--red)}
+  .board-wrap{width:100%;max-width:560px;display:flex;gap:8px;align-items:stretch}
+  .eval-bar{width:22px;border-radius:6px;background:#0f172a;position:relative;overflow:hidden;border:1px solid var(--border-hi);flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end}
+  .eval-fill{height:50%;background:#e2e8f0;transition:height .25s ease}
+  .eval-score{position:absolute;left:0;right:0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;padding:3px 0;pointer-events:none}
+  .eval-score.top{top:2px;color:#cbd5e1}
+  .eval-score.bot{bottom:2px;color:#0f172a}
+  .board{flex:1;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:10px;overflow:hidden;user-select:none;border:1px solid var(--border-hi);box-shadow:0 20px 40px -15px rgba(0,0,0,.75)}
+  .sq{position:relative;display:grid;place-items:center;font-size:min(6vw,44px);line-height:1}
+  .sq.l{background:var(--sq-l)}
+  .sq.d{background:var(--sq-d)}
+  .sq .co{position:absolute;bottom:2px;right:4px;font:600 9.5px 'JetBrains Mono',monospace;opacity:.65}
+  .sq.l .co{color:#1e293b}
+  .sq.d .co{color:#f1f5f9}
+  .sq.last::after{content:"";position:absolute;inset:0;background:rgba(56,189,248,.34)}
+  .sq.check::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(248,113,113,.9) 10%,rgba(248,113,113,0) 75%)}
+  .p{position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+  .p.w{color:#fff;-webkit-text-stroke:1.2px #0f172a}
+  .p.b{color:#0f172a;-webkit-text-stroke:1.1px #e2e8f0}
+  .quick-bar{width:100%;max-width:560px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .quick-input{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px}
+  .quick-input:focus{outline:none;border-color:var(--accent)}
+  button.btn{font:inherit;font-weight:600;font-size:13.5px;padding:9px 15px;border-radius:8px;cursor:pointer;border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text);transition:all .15s}
+  button.btn:hover:not(:disabled){background:var(--surface-3)}
+  button.btn:disabled{opacity:.35;cursor:not-allowed}
+  button.btn.primary{background:var(--accent);color:#04131c;border-color:var(--accent)}
+  button.btn.primary:hover:not(:disabled){background:#7dd3fc}
+  button.btn.danger{color:var(--red);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
+  button.btn.danger:hover:not(:disabled){background:rgba(248,113,113,.18)}
+  .status-banner{width:100%;max-width:560px;padding:9px 14px;border-radius:8px;font-size:13px;background:var(--surface);border:1px solid var(--border);color:var(--text-dim)}
+  .status-banner.live{border-color:rgba(52,211,153,.4);color:var(--mint);background:rgba(52,211,153,.06)}
+  .status-banner.bad{border-color:rgba(248,113,113,.4);color:var(--red);background:rgba(248,113,113,.06)}
+  .side-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--text-dim)}
+  .panel-body{padding:14px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);padding:3px;border-radius:8px;border:1px solid var(--border)}
+  .seg button{border:0;background:transparent;color:var(--text-dim);padding:6px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .seg button.on{background:var(--surface-2);color:var(--accent)}
+  .moves-box{height:185px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+  .move-row{display:grid;grid-template-columns:38px 1fr 1fr;padding:5px 14px;border-bottom:1px solid rgba(255,255,255,.03)}
+  .move-row:nth-child(even){background:rgba(255,255,255,.015)}
+  .move-num{color:var(--text-muted)}
+  .move-w{color:var(--text)}
+  .move-b{color:var(--text-dim)}
+  .console{height:195px;overflow-y:auto;padding:10px 12px;background:#07090c;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.6}
+  .console div{white-space:pre-wrap;word-break:break-word;color:#8b9bb0}
+  .console .t{color:#475569}
+  .console .ok{color:var(--mint)}
+  .console .ai{color:var(--accent)}
+  .console .warn{color:var(--amber)}
+  .console .err{color:var(--red)}
+  .console .mv{color:#e2e8f0}
+  .console .w{color:#fde68a}
+  .console .b{color:#93c5fd}
+  .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:50;display:flex;justify-content:flex-end}
+  .drawer{width:100%;max-width:460px;height:100%;background:var(--surface);border-left:1px solid var(--border-hi);display:flex;flex-direction:column;overflow:hidden}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px}
+  .drawer-body{padding:18px 20px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+  .field label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;font-weight:500}
+  .field input[type="text"],.field input[type="password"],.field input[type="number"],.field select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
+  .field input[type="range"]{width:100%;accent-color:var(--accent)}
+  .field input[type="checkbox"]{accent-color:var(--accent);width:15px;height:15px}
+  .hint{font-size:11px;color:var(--text-muted);margin-top:4px}
+  .hint a{color:var(--accent);text-decoration:none}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;background:var(--bg);border:1px solid var(--border);color:var(--text-dim)}
+  .chip:hover{border-color:var(--accent);color:var(--text)}
+  .chip.on{background:var(--accent);color:#04131c;border-color:var(--accent);font-weight:600}
+  .chip.sel{background:var(--surface-3);color:var(--text);border-color:var(--accent)}
+  .chip.sel.good{background:var(--mint);color:#041b11;border-color:var(--mint)}
+  .chip.dead{text-decoration:line-through;opacity:.4}
+  .box-sub{padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+  .box-sub-title{font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hidden{display:none!important}
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:99px}
+  @media (max-width:920px){main{grid-template-columns:1fr}.board-wrap,.player-bar,.quick-bar,.status-banner{max-width:100%}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="logo"><span class="logo-dot"></span>Autopilot <span style="font-weight:400;color:var(--text-dim)">Lichess</span></div>
+    <span class="badge" id="pill">idle</span>
+    <span class="badge" id="side-pill">—</span>
+    <div class="grow"></div>
+    <button class="icon-btn" id="btn-flip" title="กลับด้านกระดาน">⇅ กลับด้าน</button>
+    <button class="icon-btn active" id="btn-sound" title="เปิด/ปิดเสียง">🔊 เสียง</button>
+    <button class="icon-btn" id="btn-settings">⚙️ ตั้งค่า</button>
+  </header>
+
+  <main>
+    <section class="board-col">
+      <div class="player-bar" id="who-black">
+        <div class="p-info">
+          <span class="p-dot"></span>
+          <span class="p-name" id="n-black">ฝ่ายดำ</span>
+          <span class="captured" id="cap-b"></span>
+          <span class="mat-diff" id="mat-b"></span>
+        </div>
+        <span class="clock" id="c-black">—</span>
+      </div>
+
+      <div class="board-wrap">
+        <div class="eval-bar" title="แถบประเมินสถานการณ์">
+          <span class="eval-score top" id="eval-top"></span>
+          <div class="eval-fill" id="eval-fill"></div>
+          <span class="eval-score bot" id="eval-bot">0.0</span>
+        </div>
+        <div class="board" id="board" aria-label="กระดานหมากรุก"></div>
+      </div>
+
+      <div class="player-bar" id="who-white">
+        <div class="p-info">
+          <span class="p-dot"></span>
+          <span class="p-name" id="n-white">ฝ่ายขาว</span>
+          <span class="captured" id="cap-w"></span>
+          <span class="mat-diff" id="mat-w"></span>
+        </div>
+        <span class="clock" id="c-white">—</span>
+      </div>
+
+      <div class="quick-bar" id="solo-bar">
+        <input class="quick-input" id="in-link" placeholder="วางลิงก์เกม lichess.org/XXXXXXXX หรือ Game ID..." spellcheck="false" autocomplete="off">
+        <button class="btn primary" id="btn-start">เริ่มเล่น</button>
+        <button class="btn" id="btn-pause" disabled>พัก</button>
+        <button class="btn" id="btn-stop" disabled>หยุด</button>
+      </div>
+
+      <div class="quick-bar">
+        <button class="btn primary hidden" id="btn-start-duel" style="flex:1">เริ่มแข่ง AI vs AI</button>
+        <button class="btn danger" id="btn-resign" disabled>ยอมแพ้</button>
+        <button class="btn danger" id="btn-abort" disabled>ยกเลิกเกม</button>
+        <button class="btn" id="btn-pgn" title="คัดลอก PGN">📋 คัดลอก PGN</button>
+      </div>
+
+      <div class="status-banner" id="status">พร้อมใช้งาน — ตั้งค่า Token และโมเดลได้ที่ปุ่ม ⚙️ ตั้งค่า</div>
+    </section>
+
+    <aside class="side-col">
+      <div class="panel">
+        <div class="panel-head">
+          <span>โหมดการเล่น</span>
+          <span id="active-model-badge" style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:11px"></span>
+        </div>
+        <div class="panel-body" style="padding:10px">
+          <div class="seg">
+            <button id="tab-solo" class="on">บอท vs คน</button>
+            <button id="tab-duel">AI vs AI</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>บันทึกการเดินหมาก</span>
+          <span id="move-count" style="font-family:'JetBrains Mono',monospace">0 ตา</span>
+        </div>
+        <div class="moves-box" id="move-list">
+          <div style="padding:20px;text-align:center;color:var(--text-muted)">ยังไม่มีการเดินหมาก</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>คอนโซล</span>
+          <button class="chip" id="btn-clear-log">ล้าง</button>
+        </div>
+        <div class="console" id="log"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="drawer-backdrop hidden" id="drawer-backdrop">
+  <div class="drawer">
+    <div class="drawer-head">
+      <span>ตั้งค่า</span>
+      <button class="icon-btn" id="btn-close-settings">ปิด</button>
+    </div>
+    <div class="drawer-body">
+      <div class="field">
+        <label for="in-base">API Base URL</label>
+        <input type="text" id="in-base" spellcheck="false" placeholder="https://api.maxplus-ai.cc/claude-lite/v1">
+        <div class="hint">ใช้ค่านี้กับทุกคำขอ LLM และการดึงรายการโมเดล</div>
+      </div>
+
+      <div class="field">
+        <label for="in-key">MaxPlus API Key</label>
+        <input type="password" id="in-key" spellcheck="false" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="in-token">Lichess Token (โหมดบอท vs คน)</label>
+        <input type="password" id="in-token" spellcheck="false" autocomplete="off">
+        <div class="hint">สร้างที่ <a href="https://lichess.org/account/oauth/token" target="_blank" rel="noreferrer">lichess.org/account/oauth/token</a> — ต้องมีสิทธิ์ board:play</div>
+      </div>
+
+      <div class="field">
+        <label for="in-mode">โหมดตัดสินใจ</label>
+        <select id="in-mode">
+          <option value="hybrid">ผสม (AI ก่อน, engine สำรอง)</option>
+          <option value="ai">AI เท่านั้น (engine สำรอง)</option>
+          <option value="engine">Engine เท่านั้น</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="in-engine">เครื่องยนต์</label>
+        <select id="in-engine">
+          <option value="stockfish">Stockfish WASM (แข็งที่สุด)</option>
+          <option value="internal">Internal search (สำรอง)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="in-sfurl">Stockfish URL (.js)</label>
+        <input type="text" id="in-sfurl" spellcheck="false">
+        <div class="hint">ถ้าโดน CORS ให้โฮสต์ไฟล์ .js + .wasm เองแล้วใส่ URL ที่นี่</div>
+      </div>
+
+      <div class="field">
+        <label for="in-depth">ความลึก engine: <span id="depth-val">3</span></label>
+        <input type="range" id="in-depth" min="1" max="5" step="1">
+      </div>
+
+      <div class="field">
+        <label for="in-trail">จำนวนตาย้อนหลังในพรอมป์: <span id="trail-val">14</span></label>
+        <input type="range" id="in-trail" min="0" max="40" step="2">
+      </div>
+
+      <div class="field">
+        <label for="in-theme">ธีมกระดาน</label>
+        <select id="in-theme">
+          <option value="slate">Slate</option>
+          <option value="emerald">Emerald</option>
+          <option value="walnut">Walnut</option>
+        </select>
+      </div>
+
+      <div class="box-sub" id="set-solo">
+        <div class="box-sub-title">โมเดลฝ่ายบอท</div>
+        <div class="field">
+          <input type="text" id="in-models" spellcheck="false" placeholder="claude-lite, อีกชื่อ, ...">
+        </div>
+        <div class="chips" id="cat-solo"></div>
+        <div class="chips" id="sel-solo"></div>
+        <div class="chips">
+          <button class="chip" data-fetch="solo">ดึงรายการโมเดล</button>
+          <button class="chip" data-clear="solo">ล้าง</button>
+        </div>
+      </div>
+
+      <div class="box-sub hidden" id="set-duel">
+        <div class="box-sub-title">AI vs AI</div>
+        <div class="field">
+          <label><input type="checkbox" id="d-local"> เล่นในเครื่อง (ไม่ใช้ Lichess)</label>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="d-w-token">Token ฝ่ายขาว</label>
+            <input type="password" id="d-w-token" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="d-b-token">Token ฝ่ายดำ</label>
+            <input type="password" id="d-b-token" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="d-opp">บัญชีคู่แข่ง (เติมอัตโนมัติ)</label>
+          <input type="text" id="d-opp" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="d-w-models">โมเดลฝ่ายขาว</label>
+          <input type="text" id="d-w-models" spellcheck="false">
+        </div>
+        <div class="chips" id="cat-w"></div>
+        <div class="chips" id="sel-w"></div>
+        <div class="chips">
+          <button class="chip" data-fetch="w">ดึงรายการโมเดล</button>
+          <button class="chip" data-clear="w">ล้าง</button>
+        </div>
+        <div class="field">
+          <label for="d-b-models">โมเดลฝ่ายดำ</label>
+          <input type="text" id="d-b-models" spellcheck="false">
+        </div>
+        <div class="chips" id="cat-b"></div>
+        <div class="chips" id="sel-b"></div>
+        <div class="chips">
+          <button class="chip" data-fetch="b">ดึงรายการโมเดล</button>
+          <button class="chip" data-clear="b">ล้าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Helpers ---------- */
+const $ = sel => document.querySelector(sel);
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch {} }
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const setTxt = (sel, v) => { const e = $(sel); if (e) e.textContent = v; };
+const setH = (sel, v) => { const e = $(sel); if (e) e.style.height = v; };
+const on = (sel, ev, fn) => {
+  const el = typeof sel === "string" ? $(sel) : sel;
+  if (!el){ console.warn("[autopilot] ไม่พบ element:", sel); return null; }
+  el.addEventListener(ev, fn);
+  return el;
+};
+const tog = (sel, cls, cond) => { const el = $(sel); if (el) el.classList.toggle(cls, !!cond); };
+const show = (sel, cond) => { const el = $(sel); if (el) el.classList.toggle("hidden", !cond); };
+
+const DEFAULT_BASE = "https://api.maxplus-ai.cc/claude-lite/v1";
+const DEFAULT_KEY = "ccsk-46db07de86578f7dfa372c337e50a19c8ec4e17e8d19169013a1ba74b4922fc2";
+const SF_URL_DEFAULT = "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish-nnue-16.js";
+
+const S = {
+  ui: "solo",
+  mode: "hybrid",
+  engineKind: "stockfish",
+  depth: 3,
+  trail: 14,
+  token: "",
+  key: "",
+  myId: null,
+  myColor: null,
+  gameId: null,
+  game: null,
+  initialFen: null,
+  lastMove: null,
+  running: false,
+  paused: false,
+  over: false,
+  thinking: false,
+  pendingKick: false,
+  flipped: false,
+  sound: true,
+  seal: true,
+  duelLocal: false,
+  streaming: false,
+  streamCtrl: null,
+  chessLoading: null,
+  engineAbort: false,
+  clocks: { w: null, b: null },
+  catalog: [],
+  sealed: { w: [], b: [] },
+  stat: { ai: 0, repair: 0, engine: 0 },
+  solo: { token: "", models: [], dead: new Set(), good: null },
+  sides: {
+    w: { token: "", models: [], dead: new Set(), good: null },
+    b: { token: "", models: [], dead: new Set(), good: null }
+  }
+};
+function sideOf(t){ return t === "solo" ? S.solo : S.sides[t]; }
+function sideFor(color){ return S.sides[color]; }
+function base(){ const el = $("#in-base"); return ((el && el.value.trim()) || DEFAULT_BASE).replace(/\/+$/, ""); }
+
+/* ---------- Sound ---------- */
+let actx = null;
+function tone(freq, dur, gain){
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "triangle";
+    o.frequency.value = freq;
+    g.gain.value = gain;
+    o.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime;
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur);
+  } catch {}
+}
+function playTone(kind){
+  if (kind === "check") tone(880, 0.16, 0.09);
+  else if (kind === "capture") tone(320, 0.12, 0.1);
+  else tone(520, 0.08, 0.06);
+}
+
+/* ---------- Log / status ---------- */
+function log(msg, cls){
+  const box = $("#log");
+  if (!box) return;
+  const d = document.createElement("div");
+  const t = document.createElement("span");
+  t.className = "t";
+  t.textContent = new Date().toLocaleTimeString("th-TH", { hour12: false }) + " ";
+  const s = document.createElement("span");
+  if (cls) s.className = cls;
+  s.textContent = msg;
+  d.append(t, s);
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  while (box.children.length > 350) box.removeChild(box.firstChild);
+}
+function pill(text, cls){
+  const p = $("#pill");
+  if (!p) return;
+  p.textContent = text;
+  p.className = "badge" + (cls ? " " + cls : "");
+}
+function setStatus(t, cls){
+  const e = $("#status");
+  if (!e) return;
+  e.textContent = t;
+  e.className = "status-banner" + (cls ? " " + cls : "");
+}
+
+/* ---------- Chess library ---------- */
+const CHESS_CDNS = [
+  "https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.min.js",
+  "https://unpkg.com/chess.js@0.13.4/chess.min.js"
+];
+function ensureChess(){
+  if (window.Chess) return Promise.resolve(true);
+  if (S.chessLoading) return S.chessLoading;
+  S.chessLoading = new Promise(resolve => {
+    let i = 0;
+    const next = () => {
+      if (window.Chess) return resolve(true);
+      if (i >= CHESS_CDNS.length) return resolve(false);
+      const sc = document.createElement("script");
+      sc.src = CHESS_CDNS[i++];
+      sc.onload = () => resolve(!!window.Chess);
+      sc.onerror = () => next();
+      document.head.appendChild(sc);
+    };
+    next();
+  });
+  return S.chessLoading;
+}
+
+/* ---------- Models ---------- */
+function parseModels(raw){
+  return String(raw || "")
+    .split(/[,\n;]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+function updateModelBadge(){
+  const badge = $("#active-model-badge");
+  if (!badge) return;
+  if (S.mode === "engine"){ badge.textContent = "Engine L" + S.depth; return; }
+  badge.textContent = S.ui === "duel"
+    ? `${S.sides.w.models[0] || "?"} vs ${S.sides.b.models[0] || "?"}`
+    : (S.solo.good || S.solo.models[0] || "ยังไม่เลือกโมเดล");
+}
+function renderPicker(target){
+  const side = sideOf(target);
+  const catBox = $("#cat-" + target);
+  const selBox = $("#sel-" + target);
+  if (!catBox || !selBox) return;
+  catBox.innerHTML = "";
+  selBox.innerHTML = "";
+  if (!S.catalog.length){
+    catBox.innerHTML = '<span class="hint">กด "ดึงรายการโมเดล" หรือพิมพ์ชื่อด้านล่าง</span>';
+  } else {
+    for (const m of S.catalog){
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (side.models.includes(m) ? " on" : "") + (side.dead.has(m) ? " dead" : "");
+      b.textContent = m;
+      b.onclick = () => toggleModel(target, m);
+      catBox.appendChild(b);
+    }
+  }
+  if (!side.models.length){
+    selBox.innerHTML = '<span class="hint">ยังไม่ได้เลือกโมเดล</span>';
+  } else {
+    side.models.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip sel" + (side.dead.has(m) ? " dead" : "") + (m === side.good ? " good" : "");
+      b.textContent = `${i + 1}. ${m} ✕`;
+      b.onclick = () => toggleModel(target, m);
+      selBox.appendChild(b);
+    });
+  }
+  updateModelBadge();
+}
+function renderAllPickers(){ renderPicker("solo"); renderPicker("w"); renderPicker("b"); }
+function syncInput(target){
+  const el = $("#" + (target === "solo" ? "in-models" : "d-" + target + "-models"));
+  if (el) el.value = sideOf(target).models.join(", ");
+}
+function toggleModel(target, m){
+  const side = sideOf(target);
+  const i = side.models.indexOf(m);
+  if (i >= 0){
+    side.models.splice(i, 1);
+    side.dead.delete(m);
+    if (side.good === m) side.good = null;
+  } else side.models.push(m);
+  renderPicker(target);
+  syncInput(target);
+  saveAll();
+}
+function saveAll(){
+  LS.set("lp_models", S.solo.models.join(", "));
+  LS.set("lp_dwm", S.sides.w.models.join(", "));
+  LS.set("lp_dbm", S.sides.b.models.join(", "));
+}
+function candidates(side){
+  const alive = side.models.filter(m => !side.dead.has(m));
+  if (side.good && alive.includes(side.good)) return [side.good, ...alive.filter(m => m !== side.good)];
+  return alive;
+}
+async function fetchCatalog(){
+  const keyEl = $("#in-key");
+  const key = keyEl ? keyEl.value.trim() : "";
+  if (!key) return log("กรุณาใส่ MaxPlus API Key ก่อน", "err");
+  log("กำลังดึงรายการโมเดล…");
+  try {
+    const r = await fetch(base() + "/models", { headers: { "Authorization": "Bearer " + key } });
+    if (!r.ok) return log("ดึงรายการไม่ผ่าน " + r.status, "err");
+    const j = await r.json();
+    const list = (j.data || j.models || j.model_list || [])
+      .map(x => (typeof x === "string" ? x : x.id || x.name))
+      .filter(x => typeof x === "string" && x);
+    if (!list.length) return log("ไม่พบรายการโมเดล", "warn");
+    S.catalog = [...new Set(list)].sort();
+    renderAllPickers();
+    log("พบ " + S.catalog.length + " โมเดล", "ok");
+  } catch (e){ log("ดึงรายการไม่ผ่าน: " + e.message, "err"); }
+}
+
+/* ---------- Board ---------- */
+const GLYPH = { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" };
+const PIECE_VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+const squares = [];
+
+function buildBoard(){
+  const boardEl = $("#board");
+  if (!boardEl) return;
+  boardEl.innerHTML = "";
+  squares.length = 0;
+  const files = "abcdefgh";
+  for (let r = 0; r < 8; r++){
+    for (let f = 0; f < 8; f++){
+      const d = document.createElement("div");
+      d.className = "sq " + ((r + f) % 2 ? "d" : "l");
+      d.dataset.sq = files[f] + (8 - r);
+      const co = document.createElement("span");
+      co.className = "co";
+      if (r === 7) co.textContent = files[f];
+      if (f === 0) co.textContent = String(8 - r);
+      d.appendChild(co);
+      boardEl.appendChild(d);
+      squares.push(d);
+    }
+  }
+}
+
+/* ---------- Evaluation ---------- */
+const PVAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+const PST = {
+  p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10,
+      5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5,
+      5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+  n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40,
+      -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30,
+      -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30,
+      -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+  b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10,
+      -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10,
+      -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10,
+      -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+  r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5,
+      -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5,
+      -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+  q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10,
+      -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5,
+      -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+  k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30,
+      -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30,
+      -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10,
+      20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20]
+};
+function evaluate(g){
+  const b = g.board();
+  let sc = 0;
+  for (let r = 0; r < 8; r++){
+    for (let f = 0; f < 8; f++){
+      const pc = b[r][f];
+      if (!pc) continue;
+      const i = r * 8 + f;
+      const table = PST[pc.type];
+      const v = PVAL[pc.type] + (table ? table[pc.color === "w" ? i : 63 - i] : 0);
+      sc += pc.color === "w" ? v : -v;
+    }
+  }
+  return sc;
+}
+function findKing(g, color){
+  const b = g.board();
+  for (let r = 0; r < 8; r++){
+    for (let f = 0; f < 8; f++){
+      const pc = b[r][f];
+      if (pc && pc.type === "k" && pc.color === color) return "abcdefgh"[f] + (8 - r);
+    }
+  }
+  return null;
+}
+
+function updateEvalAndMaterial(){
+  const g = S.game;
+  if (!g){
+    setH("#eval-fill", "50%");
+    setTxt("#eval-bot", "0.0");
+    setTxt("#eval-top", "");
+    setTxt("#cap-w", ""); setTxt("#cap-b", "");
+    setTxt("#mat-w", ""); setTxt("#mat-b", "");
+    return;
+  }
+  let cp = evaluate(g);
+  if (g.in_checkmate()) cp = g.turn() === "w" ? -9999 : 9999;
+  const clamped = clamp(cp, -1000, 1000);
+  const pct = 50 + (50 * (2 / (1 + Math.exp(-0.004 * clamped)) - 1));
+  setH("#eval-fill", pct.toFixed(1) + "%");
+  const scoreTxt = Math.abs(cp) >= 9000 ? "M" : (Math.abs(cp) / 100).toFixed(1);
+  if (cp >= 0){
+    setTxt("#eval-bot", "+" + scoreTxt);
+    setTxt("#eval-top", "");
+  } else {
+    setTxt("#eval-top", "-" + scoreTxt);
+    setTxt("#eval-bot", "");
+  }
+
+  const startCount = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+  const cur = { w: { p:0,n:0,b:0,r:0,q:0 }, b: { p:0,n:0,b:0,r:0,q:0 } };
+  const b = g.board();
+  for (let r = 0; r < 8; r++){
+    for (let f = 0; f < 8; f++){
+      const pc = b[r][f];
+      if (pc && pc.type !== "k") cur[pc.color][pc.type]++;
+    }
+  }
+  let wCap = "", bCap = "", wScore = 0, bScore = 0;
+  for (const t of ["q","r","b","n","p"]){
+    const lostB = Math.max(0, startCount[t] - cur.b[t]);
+    const lostW = Math.max(0, startCount[t] - cur.w[t]);
+    wCap += GLYPH[t].repeat(lostB);
+    bCap += GLYPH[t].repeat(lostW);
+    wScore += lostB * PIECE_VAL[t];
+    bScore += lostW * PIECE_VAL[t];
+  }
+  setTxt("#cap-w", wCap);
+  setTxt("#cap-b", bCap);
+  setTxt("#mat-w", wScore > bScore ? `+${wScore - bScore}` : "");
+  setTxt("#mat-b", bScore > wScore ? `+${bScore - wScore}` : "");
+}
+
+function updateMoveList(){
+  const box = $("#move-list");
+  if (!box) return;
+  if (!S.game){
+    box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted)">ยังไม่มีการเดินหมาก</div>';
+    setTxt("#move-count", "0 ตา");
+    return;
+  }
+  const hist = S.game.history();
+  setTxt("#move-count", hist.length + " ตา");
+  if (!hist.length){
+    box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted)">รอตาเดินแรก...</div>';
+    return;
+  }
+  let html = "";
+  for (let i = 0; i < hist.length; i += 2){
+    html += `<div class="move-row">
+      <span class="move-num">${Math.floor(i / 2) + 1}.</span>
+      <span class="move-w">${hist[i] || ""}</span>
+      <span class="move-b">${hist[i + 1] || ""}</span>
+    </div>`;
+  }
+  box.innerHTML = html;
+  box.scrollTop = box.scrollHeight;
+}
+
+function render(){
+  if (squares.length !== 64) buildBoard();
+  const g = S.game;
+  const autoFlip = S.ui === "solo" && S.myColor === "b";
+  const flip = S.flipped ? !autoFlip : autoFlip;
+  const cells = flip ? [...squares].reverse() : squares;
+  const b = g ? g.board() : null;
+  const checkSq = g && g.in_check() ? findKing(g, g.turn()) : null;
+
+  for (let i = 0; i < 64; i++){
+    const cell = cells[i];
+    if (!cell) continue;
+    const sq = cell.dataset.sq;
+    const f = sq[0];
+    const r = Number(sq[1]);
+    cell.innerHTML = "";
+    const co = document.createElement("span");
+    co.className = "co";
+    if (flip ? r === 8 : r === 1) co.textContent = f;
+    if (flip ? f === "h" : f === "a") co.textContent = String(r);
+    cell.appendChild(co);
+    cell.classList.toggle("last", !!S.lastMove && (S.lastMove.from === sq || S.lastMove.to === sq));
+    cell.classList.toggle("check", checkSq === sq);
+    if (b){
+      const pc = b[8 - r][f.charCodeAt(0) - 97];
+      if (pc){
+        const s = document.createElement("span");
+        s.className = "p " + pc.color;
+        s.textContent = GLYPH[pc.type];
+        cell.appendChild(s);
+      }
+    }
+  }
+  tog("#who-white", "active", !!g && g.turn() === "w" && !S.over);
+  tog("#who-black", "active", !!g && g.turn() === "b" && !S.over);
+  updateEvalAndMaterial();
+  updateMoveList();
+  updateModelBadge();
+}
+
+/* ---------- Internal engine ---------- */
+function capScore(m){
+  return (m.captured ? PVAL[m.captured] * 10 - PVAL[m.piece] : 0) + (m.promotion ? 800 : 0);
+}
+function quiesce(g, alpha, beta, side, ply){
+  const inCheck = g.in_check();
+  if (!inCheck){
+    const stand = side * evaluate(g);
+    if (stand >= beta) return beta;
+    if (stand > alpha) alpha = stand;
+    if (ply > 6) return alpha;
+  }
+  let moves = g.moves({ verbose: true });
+  if (!inCheck) moves = moves.filter(m => m.captured || m.promotion);
+  if (!moves.length) return inCheck ? -30000 + ply : alpha;
+  moves.sort((a, b) => capScore(b) - capScore(a));
+  for (const m of moves){
+    g.move(m);
+    const sc = -quiesce(g, -beta, -alpha, -side, ply + 1);
+    g.undo();
+    if (sc >= beta) return beta;
+    if (sc > alpha) alpha = sc;
+    if (S.engineAbort) break;
+  }
+  return alpha;
+}
+function negamax(g, depth, alpha, beta, side, ply, dl){
+  if (performance.now() > dl) S.engineAbort = true;
+  if (depth <= 0 || S.engineAbort) return quiesce(g, alpha, beta, side, ply);
+  const moves = g.moves({ verbose: true });
+  if (!moves.length) return g.in_check() ? -30000 + ply : 0;
+  moves.sort((a, b) => capScore(b) - capScore(a));
+  let best = -Infinity;
+  for (const m of moves){
+    g.move(m);
+    const sc = -negamax(g, depth - 1, -beta, -alpha, -side, ply + 1, dl);
+    g.undo();
+    if (sc > best) best = sc;
+    if (sc > alpha) alpha = sc;
+    if (alpha >= beta) break;
+    if (S.engineAbort) break;
+  }
+  return best;
+}
+function engineMove(g, maxDepth, ms){
+  const side = g.turn() === "w" ? 1 : -1;
+  const dl = performance.now() + ms;
+  S.engineAbort = false;
+  let best = null;
+  for (let d = 1; d <= maxDepth; d++){
+    let alpha = -Infinity, localBest = null, localScore = -Infinity, complete = true;
+    const moves = g.moves({ verbose: true });
+    if (!moves.length) break;
+    moves.sort((a, b) => capScore(b) - capScore(a));
+    for (const m of moves){
+      g.move(m);
+      const sc = -negamax(g, d - 1, -Infinity, -alpha, -side, 1, dl);
+      g.undo();
+      if (S.engineAbort){ complete = false; break; }
+      if (sc > localScore){ localScore = sc; localBest = m; }
+      if (sc > alpha) alpha = sc;
+    }
+    if (localBest && (complete || !best)) best = localBest;
+    if (!complete || performance.now() > dl) break;
+    if (Math.abs(localScore) > 29000) break;
+  }
+  return best || g.moves({ verbose: true })[0] || null;
+}
+
+/* ---------- Stockfish ---------- */
+const SF = { w: null, ready: false, loading: null, pending: null, broken: false };
+function sfUrl(){
+  const el = $("#in-sfurl");
+  const v = el ? el.value.trim() : "";
+  return v || SF_URL_DEFAULT;
+}
+function sfStart(){
+  if (SF.ready) return Promise.resolve(true);
+  if (SF.loading) return SF.loading;
+  SF.loading = new Promise((resolve, reject) => {
+    let w = null;
+    try { w = new Worker(sfUrl()); }
+    catch {
+      try {
+        const blob = new Blob([`importScripts(${JSON.stringify(sfUrl())});`], { type: "text/javascript" });
+        w = new Worker(URL.createObjectURL(blob));
+      } catch (e){ SF.broken = true; return reject(e); }
+    }
+    const to = setTimeout(() => { SF.broken = true; reject(new Error("Stockfish ไม่ตอบสนอง")); }, 20000);
+    w.onerror = () => { clearTimeout(to); SF.broken = true; reject(new Error("โหลด Stockfish ไม่ได้")); };
+    w.onmessage = ev => {
+      const line = typeof ev.data === "string" ? ev.data : (ev.data && ev.data.data) || "";
+      if (line === "uciok"){ w.postMessage("isready"); return; }
+      if (line === "readyok"){
+        clearTimeout(to);
+        SF.w = w;
+        SF.ready = true;
+        resolve(true);
+        return;
+      }
+      if (SF.pending) SF.pending(line);
+    };
+    w.postMessage("uci");
+  });
+  return SF.loading;
+}
+async function sfBest(fen, ms){
+  await sfStart();
+  const w = SF.w;
+  w.postMessage("setoption name Hash value 32");
+  w.postMessage("setoption name Threads value 2");
+  w.postMessage("ucinewgame");
+  w.postMessage("position fen " + fen);
+  return new Promise(resolve => {
+    let done = false;
+    const finish = v => {
+      if (done) return;
+      done = true;
+      SF.pending = null;
+      resolve(v);
+    };
+    const to = setTimeout(() => {
+      try { w.postMessage("stop"); } catch {}
+      finish(null);
+    }, ms + 4000);
+    SF.pending = line => {
+      if (line.indexOf("bestmove") === 0){
+        clearTimeout(to);
+        const mv = line.split(/\s+/)[1];
+        finish(mv && mv !== "(none)" ? mv : null);
+      }
+    };
+    w.postMessage("go movetime " + ms);
+  });
+}
+
+/* ---------- Prompt & LLM ---------- */
+function buildPrompt(g, legal, color, retry, strict){
+  const trail = g.history().slice(-S.trail);
+  const pairs = legal.map(m => `${m.san} (${m.from}${m.to}${m.promotion || ""})`).join(", ");
+  const sys = [
+    "You are a strong chess engine playing a real game.",
+    "Choose exactly one move from the legal move list.",
+    "Prefer tactics, king safety, and material. Never invent a move.",
+    strict ? "Reply with JSON only." : "Reply with JSON only, no prose."
+  ].join(" ");
+  const format = strict
+    ? `Answer with JSON only: {"move":"<UCI>","why":"<max 12 words>"}.`
+    : `Answer with JSON only: {"move":"<SAN or UCI>","why":"<max 12 words>"}.`;
+  const user = [
+    `Current FEN: ${g.fen()}`,
+    `Side to move: ${color === "w" ? "White" : "Black"}`,
+    `Move count: ${g.history().length}`,
+    "Position history:",
+    trail.length ? trail.join("\n") : "(start)",
+    "Legal moves:",
+    pairs,
+    format,
+    retry ? "Previous answer was illegal. Pick strictly from the list." : "",
+    "Play the strongest move."
+  ].filter(Boolean).join("\n");
+  return { sys, user };
+}
+
+async function tryModel(model, sys, user, signal){
+  try {
+    const r = await fetch(base() + "/chat/completions", {
+      method: "POST",
+      signal,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + S.key
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        max_tokens: 160,
+        messages: [
+          { role: "system", content: sys },
+          { role: "user", content: user }
+        ]
+      })
+    });
+    if (!r.ok){
+      const modelError = r.status === 400 || r.status === 404 || r.status === 422;
+      return { ok: false, modelError, detail: "HTTP " + r.status };
+    }
+    const j = await r.json();
+    const text = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || j.content || "";
+    if (!text) return { ok: false, modelError: false, detail: "คำตอบว่าง" };
+    return { ok: true, text };
+  } catch (e){
+    if (e.name === "AbortError") return { ok: false, modelError: false, detail: "หมดเวลา" };
+    return { ok: false, modelError: false, detail: e.message };
+  }
+}
+
+async function callLLM(g, legal, color, retry, strict){
+  const side = sideFor(color);
+  const list = candidates(side);
+  if (!list.length) return { text: "", model: null };
+  const { sys, user } = buildPrompt(g, legal, color, retry, strict);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 22000);
+  const tag = S.ui === "duel" ? (color === "w" ? "ขาว" : "ดำ") : "";
+  try {
+    for (const model of list){
+      const r = await tryModel(model, sys, user, ctrl.signal);
+      if (r.ok){
+        if (side.good !== model){
+          side.good = model;
+          renderAllPickers();
+          log(`${tag} ใช้โมเดล ${model}`, "ok");
+        }
+        return { text: r.text, model };
+      }
+      if (r.modelError){
+        side.dead.add(model);
+        if (side.good === model) side.good = null;
+        renderAllPickers();
+        log(`${tag} โมเดล ${model} ใช้ไม่ได้ — ข้าม (${r.detail})`, "warn");
+        continue;
+      }
+      log(`${tag} โมเดล ${model} ตอบ ${r.detail}`, "warn");
+      return { text: "", model };
+    }
+    log(`${tag} โมเดลหมดรายการ — ใช้ engine`, "err");
+    return { text: "", model: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ---------- Move resolution ---------- */
+const SAN_RE = /^[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?[+#]?$/;
+const UCI_RE = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+
+function buildIndex(legal){
+  const bySan = new Map(), byUci = new Map(), byDest = new Map();
+  for (const m of legal){
+    bySan.set(m.san, m);
+    bySan.set(m.san.replace(/[+#]$/, ""), m);
+    byUci.set(m.from + m.to + (m.promotion || ""), m);
+    if (!byDest.has(m.to)) byDest.set(m.to, []);
+    byDest.get(m.to).push(m);
+  }
+  return { bySan, byUci, byDest };
+}
+function resolveOne(tok, idx){
+  const t = tok.trim();
+  if (!t) return null;
+  if (idx.bySan.has(t)) return idx.bySan.get(t);
+  const bare = t.replace(/[+#!?]+$/, "").replace(/e\.p\.?$/i, "");
+  if (idx.bySan.has(bare)) return idx.bySan.get(bare);
+  if (idx.byUci.has(bare)) return idx.byUci.get(bare);
+  const uci = bare.replace(/[^a-h1-8qrbn]/g, "");
+  if (UCI_RE.test(uci) && idx.byUci.has(uci)) return idx.byUci.get(uci);
+  const coord = bare.match(/^([a-h][1-8])[\s\-–>x]*([a-h][1-8])([qrbnQRBN])?$/);
+  if (coord){
+    const key = coord[1] + coord[2] + (coord[3] || "").toLowerCase();
+    if (idx.byUci.has(key)) return idx.byUci.get(key);
+  }
+  const sanLike = bare.match(/^([KQRBN])?([a-h])?([1-8])?x?([a-h][1-8])(=[QRBN])?$/);
+  if (sanLike){
+    const piece = sanLike[1], dest = sanLike[4], promo = sanLike[5];
+    let hits = idx.byDest.get(dest) || [];
+    if (promo) hits = hits.filter(m => (m.promotion || "").toLowerCase() === promo[1].toLowerCase());
+    if (piece) hits = hits.filter(m => m.piece.toUpperCase() === piece);
+    if (hits.length) return hits[0];
+  }
+  return null;
+}
+function resolveMove(text, legal){
+  if (!text || !legal.length) return null;
+  const idx = buildIndex(legal);
+  const jsonRe = /\{[\s\S]*?\}/g;
+  let jm;
+  while ((jm = jsonRe.exec(text))){
+    let o;
+    try { o = JSON.parse(jm[0]); } catch { continue; }
+    const vals = [o.move, o.san, o.best, o.bestmove, o.uci].filter(v => typeof v === "string");
+    if (o.from && o.to) vals.unshift(o.from + o.to + (o.promotion || ""));
+    for (const v of vals){
+      const hit = resolveOne(v, idx);
+      if (hit) return hit;
+    }
+  }
+  const toks = text.replace(/[`*"']/g, " ").split(/[\s,;.()\[\]{}|]+/).filter(Boolean);
+  for (const tok of toks){
+    if (UCI_RE.test(tok)){
+      const h = resolveOne(tok, idx);
+      if (h) return h;
+    }
+  }
+  for (const tok of toks){
+    if (SAN_RE.test(tok)){
+      const h = resolveOne(tok, idx);
+      if (h) return h;
+    }
+  }
+  return null;
+}
+function extractWhy(text){
+  if (!text) return "";
+  const m = text.match(/\{[\s\S]*?\}/);
+  if (!m) return "";
+  try { return String(JSON.parse(m[0]).why || "").slice(0, 90); } catch { return ""; }
+}
+
+/* ---------- Lichess API ---------- */
+function authOf(color){
+  const token = S.ui === "duel" ? S.sides[color].token : S.token;
+  return { "Authorization": "Bearer " + token };
+}
+async function lichess(path, opts, color){
+  const o = opts || {};
+  return fetch("https://lichess.org" + path, {
+    ...o,
+    headers: { ...authOf(color), ...(o.headers || {}) }
+  });
+}
+
+function validate(){
+  const errs = [];
+  if (!window.Chess) errs.push("ไลบรารีหมากรุกกำลังโหลด");
+  if (!S.key && S.mode !== "engine") errs.push("ยังไม่ได้ใส่ MaxPlus API Key (กด ⚙️ ตั้งค่า)");
+  if (S.mode !== "engine"){
+    if (S.ui === "duel"){
+      if (!S.sides.w.models.length) errs.push("ยังไม่ได้เลือกโมเดลฝ่ายขาว");
+      if (!S.sides.b.models.length) errs.push("ยังไม่ได้เลือกโมเดลฝ่ายดำ");
+    } else if (!S.solo.models.length) errs.push("ยังไม่ได้เลือกโมเดล AI (กด ⚙️ ตั้งค่า)");
+  }
+  const link = $("#in-link");
+  if (S.ui === "duel"){
+    if (!S.duelLocal && (!S.sides.w.token || !S.sides.b.token)) errs.push("ต้องใส่ Token ทั้งฝ่ายขาวและฝ่ายดำ");
+    if (!S.duelLocal && !(link && link.value.trim())) errs.push("โหมด AI vs AI ผ่าน Lichess ต้องวางลิงก์เกม");
+  } else {
+    if (!S.token) errs.push("ยังไม่ได้ใส่ Lichess Token (กด ⚙️ ตั้งค่า)");
+    if (!(link && link.value.trim())) errs.push("กรุณาวางลิงก์เกม Lichess");
+  }
+  return errs;
+}
+
+function readForm(){
+  const v = sel => { const el = $(sel); return el ? el.value.trim() : ""; };
+  S.key = v("#in-key");
+  S.mode = v("#in-mode") || "hybrid";
+  S.engineKind = v("#in-engine") || "stockfish";
+  S.depth = Number(v("#in-depth") || 3);
+  S.trail = Number(v("#in-trail") || 14);
+  S.token = v("#in-token");
+  S.solo.token = S.token;
+  S.sides.w.token = v("#d-w-token");
+  S.sides.b.token = v("#d-b-token");
+  const dl = $("#d-local");
+  S.duelLocal = !!(dl && dl.checked);
+
+  LS.set("lp_key", S.key);
+  LS.set("lp_mode", S.mode);
+  LS.set("lp_engine", S.engineKind);
+  LS.set("lp_base", v("#in-base"));
+  LS.set("lp_sfurl", v("#in-sfurl"));
+  LS.set("lp_depth", String(S.depth));
+  LS.set("lp_trail", String(S.trail));
+  LS.set("lp_token", S.token);
+  LS.set("lp_dw", S.sides.w.token);
+  LS.set("lp_db", S.sides.b.token);
+  S.stat = { ai: 0, repair: 0, engine: 0 };
+}
+
+async function start(){
+  readForm();
+  const errs = validate();
+  if (errs.length){
+    log("✗ " + errs[0], "err");
+    setStatus(errs[0], "bad");
+    pill("ตั้งค่าไม่ครบ", "err");
+    return;
+  }
+  if (!(await ensureChess())){
+    setStatus("โหลด chess.js ไม่สำเร็จ", "bad");
+    return;
+  }
+  if (S.ui === "duel") return startDuel();
+  return startSolo();
+}
+
+function extractGameId(raw){
+  const m = String(raw).match(/lichess\.org\/(?:game\/)?([A-Za-z0-9]{8,12})/) || String(raw).match(/^([A-Za-z0-9]{8,12})$/);
+  return m ? m[1] : null;
+}
+
+async function startSolo(){
+  const link = $("#in-link");
+  const id = extractGameId(link ? link.value.trim() : "");
+  if (!id){
+    setStatus("รูปแบบลิงก์เกมไม่ถูกต้อง", "bad");
+    return;
+  }
+  S.solo.dead.clear();
+  S.solo.good = null;
+  renderAllPickers();
+  reset();
+  S.gameId = id;
+  S.running = true;
+  pill("เชื่อมต่อ", "warn");
+  setStatus("กำลังเชื่อมต่อกับ Lichess…");
+  toggleControls(true);
+
+  try {
+    const me = await lichess("/api/account");
+    if (!me.ok) throw new Error("Lichess Token ไม่ถูกต้อง (" + me.status + ")");
+    S.myId = (await me.json()).id;
+    log("ล็อกอินบัญชี: " + S.myId, "ok");
+  } catch (e){
+    log(e.message, "err");
+    setStatus(e.message, "bad");
+    return stop();
+  }
+
+  try {
+    const probe = await fetch("https://lichess.org/api/game/" + id);
+    if (probe.status === 404){
+      const acc = await lichess("/api/challenge/" + id + "/accept", { method: "POST" });
+      if (acc.ok) log("ตอบรับคำท้าแล้ว", "ok");
+      else log("ตอบรับคำท้าไม่ผ่าน " + acc.status, "warn");
+    }
+  } catch (e){ log("ตรวจเกมไม่ผ่าน: " + e.message, "warn"); }
+  streamGame();
+}
+
+async function startDuel(){
+  S.sides.w.dead.clear();
+  S.sides.b.dead.clear();
+  S.sides.w.good = null;
+  S.sides.b.good = null;
+  renderAllPickers();
+  reset();
+  S.seal = true;
+  S.running = true;
+  toggleControls(true);
+
+  if (S.duelLocal){
+    S.myColor = null;
+    S.game = new Chess();
+    pill("เล่น", "on");
+    setStatus("AI กำลังแข่งขันกัน (ในเครื่อง)…", "live");
+    log("เริ่มเกม AI vs AI ในเครื่อง", "ok");
+    render();
+    return maybeMove();
+  }
+
+  const link = $("#in-link");
+  const id = extractGameId(link ? link.value.trim() : "");
+  if (!id){
+    setStatus("รูปแบบลิงก์เกมไม่ถูกต้อง", "bad");
+    return stop();
+  }
+  S.gameId = id;
+  pill("เชื่อมต่อ", "warn");
+  setStatus("กำลังเชื่อมต่อเกม AI vs AI…");
+
+  try {
+    const probe = await fetch("https://lichess.org/api/game/" + id);
+    if (probe.status === 404){
+      const acc = await lichess("/api/challenge/" + id + "/accept", { method: "POST" }, "w");
+      if (acc.ok) log("ตอบรับคำท้าด้วยบัญชีฝ่ายขาวแล้ว", "ok");
+      else log("ตอบรับคำท้าไม่ผ่าน " + acc.status, "warn");
+    }
+  } catch (e){ log("ตรวจเกมไม่ผ่าน: " + e.message, "warn"); }
+  streamGame();
+}
+
+async function streamGame(){
+  if (S.streaming) return;
+  S.streaming = true;
+  let backoff = 1000;
+  try {
+    while (S.running && S.gameId){
+      const ctrl = new AbortController();
+      S.streamCtrl = ctrl;
+      try {
+        const res = await lichess(`/api/board/game/stream/${S.gameId}`, { signal: ctrl.signal });
+        if (!res.ok) throw new Error("สตรีมตอบ " + res.status);
+        backoff = 1000;
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        while (true){
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          buf += dec.decode(chunk.value, { stream: true });
+          let nl;
+          while ((nl = buf.indexOf("\n")) >= 0){
+            const line = buf.slice(0, nl).trim();
+            buf = buf.slice(nl + 1);
+            if (!line) continue;
+            try { handleEvent(JSON.parse(line)); } catch {}
+          }
+        }
+      } catch (e){
+        if (e.name === "AbortError" || !S.running) break;
+        log("การเชื่อมต่อขาด: " + e.message + " — ต่อใหม่ใน " + Math.round(backoff / 1000) + " วิ", "warn");
+      }
+      if (!S.running || S.over) break;
+      await sleep(backoff);
+      backoff = Math.min(15000, backoff * 2);
+    }
+  } finally {
+    S.streaming = false;
+    S.streamCtrl = null;
+  }
+}
+
+function handleEvent(ev){
+  if (!window.Chess || !ev) return;
+  if (ev.type === "gameFull"){
+    const wId = ev.white && ev.white.id;
+    const bId = ev.black && ev.black.id;
+    if (S.ui === "duel"){
+      S.myColor = null;
+    } else {
+      S.myColor = wId === S.myId ? "w" : bId === S.myId ? "b" : null;
+      if (!S.myColor){
+        setStatus("โหมดผู้ชม (ไม่ได้อยู่ในเกมนี้)");
+        return;
+      }
+    }
+    setTxt("#n-white", (ev.white && ev.white.name) || "ฝ่ายขาว");
+    setTxt("#n-black", (ev.black && ev.black.name) || "ฝ่ายดำ");
+    setTxt("#side-pill", S.ui === "duel" ? "AI vs AI" : S.myColor === "w" ? "ฝั่งขาว" : "ฝั่งดำ");
+    S.initialFen = ev.initialFen && ev.initialFen !== "startpos" ? ev.initialFen : null;
+    S.game = new Chess(S.initialFen || undefined);
+    setStatus(S.ui === "duel" ? "AI กำลังแข่งขันกัน..." : "บอทกำลังเล่นอัตโนมัติ", "live");
+    pill("เล่น", "on");
+    applyState(ev.state);
+  } else if (ev.type === "gameState"){
+    applyState(ev);
+  }
+}
+
+function applyState(st){
+  if (!st || !S.game) return;
+  const moves = st.moves ? st.moves.split(" ") : [];
+  const have = S.game.history().length;
+  let moved = null;
+  if (moves.length < have){
+    S.game = new Chess(S.initialFen || undefined);
+    S.lastMove = null;
+    for (const u of moves){
+      moved = S.game.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || undefined });
+      if (moved) S.lastMove = { from: moved.from, to: moved.to };
+    }
+  } else {
+    for (let i = have; i < moves.length; i++){
+      const u = moves[i];
+      moved = S.game.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || undefined });
+      if (!moved) break;
+      S.lastMove = { from: moved.from, to: moved.to };
+      log((moved.color === "w" ? "ขาว: " : "ดำ: ") + moved.san, "mv");
+    }
+  }
+  if (moved){
+    if (S.game.in_check()) playTone("check");
+    else if (moved.captured) playTone("capture");
+    else playTone("move");
+  }
+  if (st.wtime != null){ S.clocks.w = st.wtime; setClock("#c-white", st.wtime); }
+  if (st.btime != null){ S.clocks.b = st.btime; setClock("#c-black", st.btime); }
+  render();
+
+  if (st.status && st.status !== "started"){
+    S.over = true;
+    const who = st.winner ? (st.winner === "white" ? "ขาว" : "ดำ") : null;
+    const msg = `จบเกม: ${st.status}${who ? " — ฝ่าย" + who + "ชนะ" : ""}`;
+    log(msg, "ok");
+    setStatus(msg, "bad");
+    pill("จบเกม", "warn");
+    revealSealed();
+    cleanup();
+    return;
+  }
+  if (S.thinking) S.pendingKick = true;
+  else maybeMove();
+}
+
+function setClock(sel, ms){
+  const e = $(sel);
+  if (!e) return;
+  const s = Math.max(0, Math.floor(ms / 1000));
+  e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  e.classList.toggle("low", s <= 20);
+}
+function revealSealed(){
+  for (const c of ["w", "b"]){
+    if (!S.sealed[c].length) continue;
+    log(`— ความคิดฝ่าย${c === "w" ? "ขาว" : "ดำ"} —`, "warn");
+    for (const line of S.sealed[c]) log(line, c);
+  }
+  S.sealed = { w: [], b: [] };
+}
+
+/* ---------- Think & Move ---------- */
+function ourTurnColor(){
+  if (!S.game || S.over || S.game.game_over()) return null;
+  const t = S.game.turn();
+  return S.ui === "duel" ? t : (t === S.myColor ? t : null);
+}
+function thinkTime(color){
+  const left = S.clocks[color];
+  if (left == null) return 1400;
+  if (left < 5000) return 250;
+  if (left < 20000) return 500;
+  if (left < 60000) return 900;
+  return clamp(Math.round(left / 40), 900, 2600);
+}
+
+async function askMove(g, legal, color){
+  let res = await callLLM(g, legal, color, false, false);
+  let hit = resolveMove(res.text, legal);
+  if (hit) return { move: hit, why: extractWhy(res.text), src: "AI:" + (res.model || "?"), repair: false };
+  if (res.text){
+    res = await callLLM(g, legal, color, true, true);
+    hit = resolveMove(res.text, legal);
+    if (hit) return { move: hit, why: extractWhy(res.text), src: "AI:" + (res.model || "?") + "·ซ่อม", repair: true };
+  }
+  return { move: null, why: "", src: "", repair: false };
+}
+
+async function maybeMove(){
+  if (!S.running || S.paused || S.over || S.thinking || !S.game) return;
+  const color = ourTurnColor();
+  if (!color) return;
+  S.thinking = true;
+  const snapshot = S.game.history().length;
+  let sent = false;
+  setStatus(`กำลังคิดตาเดิน${S.ui === "duel" ? " (ฝ่าย" + (color === "w" ? "ขาว" : "ดำ") + ")" : ""}…`, "live");
+
+  try {
+    const legal = S.game.moves({ verbose: true });
+    if (!legal.length) return;
+    let chosen = null, src = "", why = "";
+
+    if (S.mode !== "engine"){
+      const r = await askMove(S.game, legal, color);
+      if (r.move){
+        chosen = r.move;
+        src = r.src;
+        why = r.why;
+        if (r.repair) S.stat.repair++;
+        else S.stat.ai++;
+      }
+    }
+    if (S.game.history().length !== snapshot) return;
+
+    if (!chosen){
+      const ms = thinkTime(color);
+      if (S.engineKind === "stockfish" && !SF.broken){
+        try {
+          const uci = await sfBest(S.game.fen(), ms);
+          if (uci){
+            const hit = legal.find(m => m.from + m.to + (m.promotion || "") === uci);
+            if (hit){ chosen = hit; src = "stockfish"; }
+          }
+        } catch (e){
+          log("Stockfish ใช้ไม่ได้: " + e.message + " — เปลี่ยนเป็น internal", "warn");
+          SF.broken = true;
+        }
+      }
+      if (S.game.history().length !== snapshot) return;
+      if (!chosen){
+        chosen = engineMove(S.game, S.depth, Math.max(700, ms));
+        src = "engine";
+        S.stat.engine++;
+      }
+    }
+    if (!chosen){ log("หา move ไม่ได้ — พัก 500ms", "warn"); return; }
+
+    await sleep(200 + Math.random() * 350);
+    if (!S.running || S.over || S.paused) return;
+    if (S.game.turn() !== color || S.game.history().length !== snapshot) return;
+
+    const uci = chosen.from + chosen.to + (chosen.promotion || "");
+    let ok = false;
+
+    if (S.duelLocal){
+      const m = S.game.move({ from: chosen.from, to: chosen.to, promotion: chosen.promotion });
+      if (m){
+        ok = true;
+        S.lastMove = { from: m.from, to: m.to };
+        if (S.game.in_check()) playTone("check");
+        else if (m.captured) playTone("capture");
+        else playTone("move");
+        render();
+        checkLocalEnd();
+      }
+    } else {
+      for (let attempt = 0; attempt < 2 && !ok; attempt++){
+        try {
+          const res = await lichess(`/api/board/game/${S.gameId}/move/${uci}`, { method: "POST" }, color);
+          if (res.ok){ ok = true; break; }
+          if (res.status === 400){
+            log("Lichess ปฏิเสธหมาก " + uci + " (400)", "warn");
+            break;
+          }
+          await sleep(350);
+        } catch { await sleep(350); }
+      }
+    }
+
+    if (ok){
+      sent = true;
+      const tag = S.ui === "duel" ? (color === "w" ? "ขาว: " : "ดำ: ") : "";
+      log(`${tag}${chosen.san} [${src}]`, color);
+      if (why){
+        if (S.ui === "duel" && S.seal) S.sealed[color].push(`${color === "w" ? "ขาว" : "ดำ"} ตา ${snapshot + 1}: ${why}`);
+        else log(`   ↳ ${why}`, "ai");
+      }
+    } else if (!S.duelLocal){
+      log("ส่งหมากไม่สำเร็จ — จะลองใหม่เมื่อกระดานเปลี่ยน", "err");
+    }
+  } catch (e){
+    log("คิดตาเดินผิดพลาด: " + e.message, "err");
+  } finally {
+    S.thinking = false;
+    if (S.pendingKick){
+      S.pendingKick = false;
+      setTimeout(maybeMove, 200);
+    }
+  }
+
+  if (!S.over){
+    setStatus(S.paused ? "พักอยู่" : (S.ui === "duel" ? "AI กำลังแข่งขันกัน..." : "บอทกำลังเล่นอัตโนมัติ"), S.paused ? "" : "live");
+  }
+  if (S.duelLocal && sent && !S.over) setTimeout(maybeMove, 140);
+}
+
+function checkLocalEnd(){
+  const g = S.game;
+  if (!g) return;
+  let res = null;
+  if (g.in_checkmate()) res = "รุกจน — ฝ่าย" + (g.turn() === "w" ? "ดำ" : "ขาว") + "ชนะ";
+  else if (g.in_stalemate()) res = "อับ — เสมอ";
+  else if (g.in_threefold_repetition()) res = "เสมอ (เดินซ้ำ 3 ครั้ง)";
+  else if (g.insufficient_material()) res = "เสมอ (ตัวหมากไม่พอ)";
+  else if (g.in_draw()) res = "เสมอ (กติกา 50 ตา)";
+  if (!res) return;
+  S.over = true;
+  log("จบเกม: " + res, "ok");
+  setStatus(res, "bad");
+  pill("จบเกม", "warn");
+  revealSealed();
+  cleanup();
+}
+
+async function gameAction(kind){
+  if (!S.gameId) return log("ยังไม่มีเกมให้ส่งคำสั่ง", "warn");
+  const color = S.ui === "duel" ? (S.game ? S.game.turn() : "w") : (S.myColor || undefined);
+  try {
+    const r = await lichess(`/api/board/game/${S.gameId}/${kind}`, { method: "POST" }, color);
+    log(r.ok ? `ส่งคำสั่ง ${kind} แล้ว` : `คำสั่ง ${kind} ไม่ผ่าน ${r.status}`, r.ok ? "ok" : "err");
+  } catch (e){
+    log("คำสั่ง " + kind + " ผิดพลาด: " + e.message, "err");
+  }
+}
+
+/* ---------- Controls ---------- */
+function toggleControls(onOff){
+  const set = (sel, dis) => { const e = $(sel); if (e) e.disabled = dis; };
+  set("#btn-start", onOff);
+  set("#btn-start-duel", onOff);
+  set("#btn-pause", !onOff);
+  set("#btn-stop", !onOff);
+  set("#btn-resign", !onOff);
+  set("#btn-abort", !onOff);
+}
+function cleanup(){
+  try { if (S.streamCtrl) S.streamCtrl.abort(); } catch {}
+  S.streamCtrl = null;
+  S.streaming = false;
+}
+function stop(){
+  S.running = false;
+  S.paused = false;
+  S.thinking = false;
+  S.pendingKick = false;
+  S.engineAbort = true;
+  cleanup();
+  toggleControls(false);
+  setTxt("#btn-pause", "พัก");
+  pill("หยุด", "warn");
+  setStatus("หยุดการทำงานแล้ว");
+}
+function reset(){
+  S.game = null;
+  S.initialFen = null;
+  S.lastMove = null;
+  S.over = false;
+  S.thinking = false;
+  S.pendingKick = false;
+  S.paused = false;
+  S.myColor = null;
+  S.gameId = null;
+  S.clocks = { w: null, b: null };
+  S.sealed = { w: [], b: [] };
+  setTxt("#n-white", "ฝ่ายขาว");
+  setTxt("#n-black", "ฝ่ายดำ");
+  setTxt("#c-white", "—");
+  setTxt("#c-black", "—");
+  setTxt("#side-pill", "—");
+  render();
+}
+
+function setUi(which){
+  S.ui = which;
+  tog("#tab-solo", "on", which === "solo");
+  tog("#tab-duel", "on", which === "duel");
+  show("#solo-bar", which === "solo");
+  show("#btn-start-duel", which === "duel");
+  show("#set-solo", which === "solo");
+  show("#set-duel", which === "duel");
+  LS.set("lp_ui", which);
+  renderAllPickers();
+  render();
+}
+
+/* ---------- Wiring ---------- */
+window.addEventListener("error", e => {
+  log("JS error: " + (e.message || "?") + " (บรรทัด " + (e.lineno || "?") + ")", "err");
+});
+window.addEventListener("unhandledrejection", e => {
+  const r = e.reason;
+  log("Promise error: " + (r && r.message ? r.message : String(r)), "err");
+});
+
+on("#tab-solo", "click", () => setUi("solo"));
+on("#tab-duel", "click", () => setUi("duel"));
+on("#btn-start", "click", start);
+on("#btn-start-duel", "click", start);
+
+on("#btn-pause", "click", () => {
+  S.paused = !S.paused;
+  setTxt("#btn-pause", S.paused ? "เล่นต่อ" : "พัก");
+  pill(S.paused ? "พัก" : "เล่น", S.paused ? "warn" : "on");
+  setStatus(S.paused ? "พักการทำงานชั่วคราว" : "บอทกำลังเล่นอัตโนมัติ", S.paused ? "" : "live");
+  if (!S.paused) maybeMove();
+});
+on("#btn-stop", "click", stop);
+on("#btn-resign", "click", () => gameAction("resign"));
+on("#btn-abort", "click", () => gameAction("abort"));
+
+on("#btn-flip", "click", () => { S.flipped = !S.flipped; render(); });
+on("#btn-sound", "click", () => {
+  S.sound = !S.sound;
+  tog("#btn-sound", "active", S.sound);
+  setTxt("#btn-sound", S.sound ? "🔊 เสียง" : "🔇 ปิดเสียง");
+});
+on("#btn-pgn", "click", () => {
+  const pgn = S.game ? S.game.pgn() : "";
+  if (!pgn) return log("ยังไม่มี PGN ให้คัดลอก", "warn");
+  if (navigator.clipboard) navigator.clipboard.writeText(pgn);
+  log("คัดลอก PGN ลงคลิปบอร์ดแล้ว", "ok");
+});
+on("#btn-clear-log", "click", () => { const b = $("#log"); if (b) b.innerHTML = ""; });
+
+const drawerEl = $("#drawer-backdrop");
+function openDrawer(){ if (drawerEl) drawerEl.classList.remove("hidden"); }
+function closeDrawer(){ if (drawerEl) drawerEl.classList.add("hidden"); updateModelBadge(); }
+
+on("#btn-settings", "click", openDrawer);
+on("#btn-close-settings", "click", closeDrawer);
+if (drawerEl) drawerEl.addEventListener("click", e => { if (e.target === drawerEl) closeDrawer(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+on("#in-theme", "change", e => {
+  document.documentElement.dataset.theme = e.target.value;
+  LS.set("lp_theme", e.target.value);
+});
+on("#in-mode", "change", e => { S.mode = e.target.value; updateModelBadge(); });
+on("#in-engine", "change", e => {
+  S.engineKind = e.target.value;
+  LS.set("lp_engine", e.target.value);
+});
+on("#in-sfurl", "change", e => {
+  LS.set("lp_sfurl", e.target.value.trim());
+  SF.broken = false;
+  SF.ready = false;
+  SF.loading = null;
+});
+on("#in-base", "change", e => { LS.set("lp_base", e.target.value.trim()); });
+on("#in-depth", "input", e => {
+  S.depth = Number(e.target.value);
+  setTxt("#depth-val", e.target.value);
+  updateModelBadge();
+});
+on("#in-trail", "input", e => {
+  S.trail = Number(e.target.value);
+  setTxt("#trail-val", e.target.value);
+});
+on("#d-local", "change", e => {
+  S.duelLocal = e.target.checked;
+  LS.set("lp_dlocal", e.target.checked ? "1" : "");
+});
+
+for (const t of ["solo", "w", "b"]){
+  const inputId = t === "solo" ? "in-models" : "d-" + t + "-models";
+  on("#" + inputId, "input", e => {
+    const side = sideOf(t);
+    side.models = parseModels(e.target.value);
+    side.dead.clear();
+    renderPicker(t);
+    saveAll();
+  });
+}
+Array.from(document.querySelectorAll("[data-fetch]")).forEach(b => {
+  b.addEventListener("click", fetchCatalog);
+});
+Array.from(document.querySelectorAll("[data-clear]")).forEach(b => {
+  b.addEventListener("click", () => {
+    const side = sideOf(b.dataset.clear);
+    side.models = [];
+    side.dead.clear();
+    side.good = null;
+    renderPicker(b.dataset.clear);
+    syncInput(b.dataset.clear);
+    saveAll();
+  });
+});
+
+let linkTimer = null;
+on("#in-link", "input", () => {
+  clearTimeout(linkTimer);
+  const el = $("#in-link");
+  const raw = el ? el.value.trim() : "";
+  if (!/lichess\.org|^[A-Za-z0-9]{8,12}$/.test(raw) || !S.token || S.running) return;
+  linkTimer = setTimeout(() => { if (!S.running) start(); }, 700);
+});
+on("#in-link", "keydown", e => { if (e.key === "Enter" && !S.running) start(); });
+on("#in-token", "blur", () => {
+  const el = $("#in-token");
+  S.token = el ? el.value.trim() : "";
+  LS.set("lp_token", S.token);
+});
+on("#d-b-token", "blur", async () => {
+  const el = $("#d-b-token");
+  const t = el ? el.value.trim() : "";
+  if (!t) return;
+  try {
+    const r = await fetch("https://lichess.org/api/account", { headers: { Authorization: "Bearer " + t } });
+    if (r.ok) setTxt("#d-opp", (await r.json()).id);
+  } catch {}
+});
+
+/* ---------- Boot ---------- */
+function boot(){
+  try {
+    const savedTheme = LS.get("lp_theme", "slate");
+    document.documentElement.dataset.theme = savedTheme;
+
+    const fill = (sel, val) => { const el = $(sel); if (el) el.value = val; };
+    fill("#in-theme", savedTheme);
+    fill("#in-base", LS.get("lp_base", DEFAULT_BASE));
+    fill("#in-sfurl", LS.get("lp_sfurl", ""));
+    fill("#in-token", LS.get("lp_token", ""));
+    fill("#in-key", LS.get("lp_key", DEFAULT_KEY));
+    fill("#in-mode", LS.get("lp_mode", "hybrid"));
+    fill("#in-engine", LS.get("lp_engine", "stockfish"));
+    fill("#in-depth", LS.get("lp_depth", "3"));
+    fill("#in-trail", LS.get("lp_trail", "14"));
+    fill("#d-w-token", LS.get("lp_dw", ""));
+    fill("#d-b-token", LS.get("lp_db", ""));
+
+    const dl = $("#d-local");
+    if (dl) dl.checked = LS.get("lp_dlocal", "") === "1";
+    setTxt("#depth-val", String(LS.get("lp_depth", "3")));
+    setTxt("#trail-val", String(LS.get("lp_trail", "14")));
+
+    S.token = LS.get("lp_token", "").trim();
+    S.key = LS.get("lp_key", DEFAULT_KEY).trim();
+    S.mode = LS.get("lp_mode", "hybrid");
+    S.engineKind = LS.get("lp_engine", "stockfish");
+    S.depth = Number(LS.get("lp_depth", "3"));
+    S.trail = Number(LS.get("lp_trail", "14"));
+    S.duelLocal = LS.get("lp_dlocal", "") === "1";
+    S.solo.models = parseModels(LS.get("lp_models", "claude-lite"));
+    S.sides.w.models = parseModels(LS.get("lp_dwm", ""));
+    S.sides.b.models = parseModels(LS.get("lp_dbm", ""));
+    syncInput("solo");
+    syncInput("w");
+    syncInput("b");
+
+    buildBoard();
+    setUi(LS.get("lp_ui", "solo"));
+    render();
+
+    ensureChess().then(ok => {
+      if (ok) log("ระบบพร้อมใช้งาน", "ok");
+      else log("โหลด chess.js ไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต", "err");
+    });
+  } catch (e){
+    log("บูตไม่สำเร็จ: " + e.message, "err");
+    setStatus("บูตไม่สำเร็จ: " + e.message, "bad");
+    console.error(e);
+  }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+})();
+</script>
+</body>
+</html>
