@@ -1,6 +1,5 @@
-mkdir sf && cd sf
-npm pack stockfish@16.0.0
-tar -xzf stockfish-16.0.0.tgz
-cp package/src/stockfish-nnue-16-single.js .
-cp package/src/stockfish-nnue-16-single.wasm .
-python -m http.server 8000
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+echo "เปิด http://localhost:8000 แล้วตั้ง โหมดตัดสินใจ = Engine เท่านั้น และ เครื่องยนต์ = Stockfish WASM"
+python3 -m http.server 8000

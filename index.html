@@ -233,7 +233,7 @@
         <select id="in-mode">
           <option value="hybrid">ผสม (AI ก่อน, engine สำรอง)</option>
           <option value="ai">AI เท่านั้น (engine สำรอง)</option>
-          <option value="engine">Engine เท่านั้น</option>
+          <option value="engine">Engine เท่านั้น (ใช้ Stockfish)</option>
         </select>
       </div>
 
@@ -248,7 +248,8 @@
       <div class="field">
         <label for="in-sfurl">Stockfish URL (.js)</label>
         <input type="text" id="in-sfurl" spellcheck="false">
-        <div class="hint">ถ้าโดน CORS ให้โฮสต์ไฟล์ .js + .wasm เองแล้วใส่ URL ที่นี่</div>
+        <div class="hint">ค่าเริ่มต้นใช้ไฟล์ในเว็บนี้เอง (.js + .wasm) ไม่พึ่ง CDN</div>
+        <div class="chips"><button class="chip" id="btn-test-sf" type="button">ทดสอบโหลด Stockfish</button></div>
       </div>
 
       <div class="field">
@@ -351,7 +352,7 @@ const on = (sel, ev, fn) => {
 const tog = (sel, cls, cond) => { const el = $(sel); if (el) el.classList.toggle(cls, !!cond); };
 const show = (sel, cond) => { const el = $(sel); if (el) el.classList.toggle("hidden", !cond); };
 
-const SF_URL_DEFAULT = "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish-nnue-16.js";
+const SF_URL_DEFAULT = "/vendor/stockfish-nnue-16-single.js";
 
 const S = {
   ui: "solo",
@@ -852,7 +853,7 @@ async function sfBest(fen, ms){
   await sfStart();
   const w = SF.w;
   w.postMessage("setoption name Hash value 32");
-  w.postMessage("setoption name Threads value 2");
+  w.postMessage("setoption name Threads value 1");
   w.postMessage("ucinewgame");
   w.postMessage("position fen " + fen);
   return new Promise(resolve => {
@@ -1430,9 +1431,11 @@ async function maybeMove(){
       for (let attempt = 0; attempt < 2 && !ok; attempt++){
         try {
           const res = await lichess(`/api/board/game/${S.gameId}/move/${uci}`, { method: "POST" }, color);
-          if (res.ok){ ok = true; break; }
-          if (res.status === 400){
-            log("Lichess ปฏิเสธหมาก " + uci + " (400)", "warn");
+          const payload = await res.json().catch(() => null);
+          if (res.ok && !(payload && payload.ok === false)){ ok = true; break; }
+          const detail = payload && (payload.error || payload.message || payload.ok === false && "ok=false");
+          log("Lichess ไม่รับหมาก " + uci + ": HTTP " + res.status + (detail ? " — " + (typeof detail === "string" ? detail : JSON.stringify(detail)) : ""), "warn");
+          if (res.status === 400 || res.status === 401 || res.status === 403 || (payload && payload.ok === false)){
             break;
           }
           await sleep(350);
@@ -1443,7 +1446,7 @@ async function maybeMove(){
     if (ok){
       sent = true;
       const tag = S.ui === "duel" ? (color === "w" ? "ขาว: " : "ดำ: ") : "";
-      log(`${tag}${chosen.san} [${src}]`, color);
+      log(`${tag}${chosen.san} [${src}]${S.duelLocal ? " [เดินเฉพาะในเครื่อง]" : " [Lichess รับคำสั่งแล้ว]"}`, color);
       if (why){
         if (S.ui === "duel" && S.seal) S.sealed[color].push(`${color === "w" ? "ขาว" : "ดำ"} ตา ${snapshot + 1}: ${why}`);
         else log(`   ↳ ${why}`, "ai");
@@ -1619,6 +1622,19 @@ on("#in-sfurl", "change", e => {
   SF.ready = false;
   SF.loading = null;
 });
+on("#btn-test-sf", "click", async () => {
+  const button = $("#btn-test-sf");
+  if (button) button.disabled = true;
+  log("กำลังโหลด Stockfish จาก " + sfUrl() + "…");
+  try {
+    await sfStart();
+    log("Stockfish พร้อมใช้งาน", "ok");
+  } catch (e){
+    log("โหลด Stockfish ไม่สำเร็จ: " + e.message, "err");
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
 on("#in-depth", "input", e => {
   S.depth = Number(e.target.value);
   setTxt("#depth-val", e.target.value);
@@ -1690,7 +1706,9 @@ function boot(){
 
     const fill = (sel, val) => { const el = $(sel); if (el) el.value = val; };
     fill("#in-theme", savedTheme);
-    fill("#in-sfurl", LS.get("lp_sfurl", ""));
+    const savedSfUrl = LS.get("lp_sfurl", "");
+    const oldStockfishCdn = savedSfUrl.includes("stockfish@16.0.0/src/stockfish-nnue-16.js");
+    fill("#in-sfurl", !savedSfUrl || oldStockfishCdn ? SF_URL_DEFAULT : savedSfUrl);
     fill("#in-token", LS.get("lp_token", ""));
     fill("#in-mode", LS.get("lp_mode", "hybrid"));
     fill("#in-engine", LS.get("lp_engine", "stockfish"));
