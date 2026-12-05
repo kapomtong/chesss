@@ -14,29 +14,29 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Anuphan',system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
   .app{display:flex;flex-direction:column;min-height:100vh;max-width:1240px;margin:0 auto;padding:0 20px 24px}
-  header{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--border)}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+  header{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
   .logo-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
   .badge{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em}
   .badge.on{background:rgba(52,211,153,.15);color:var(--mint);border-color:rgba(52,211,153,.4)}
   .badge.warn{background:rgba(251,191,36,.15);color:var(--amber);border-color:rgba(251,191,36,.4)}
   .badge.err{background:rgba(248,113,113,.15);color:var(--red);border-color:rgba(248,113,113,.4)}
   .grow{flex:1}
-  .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;transition:all .15s}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;white-space:nowrap;transition:all .15s}
   .icon-btn:hover{background:var(--surface-2);border-color:var(--border-hi)}
   .icon-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
   main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,420px);gap:24px;padding-top:20px;flex:1;align-items:start}
   .board-col{display:flex;flex-direction:column;align-items:center;gap:10px}
   .player-bar{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border)}
   .player-bar.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-dim)}
-  .p-info{display:flex;align-items:center;gap:8px;min-width:0}
+  .p-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
   .p-dot{width:8px;height:8px;border-radius:50%;background:var(--text-muted)}
   #who-white .p-dot{background:#f8fafc}
   #who-black .p-dot{background:#0f172a;border:1px solid #64748b}
-  .p-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .captured{font-size:13px;color:var(--text-muted);letter-spacing:-1px}
-  .mat-diff{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mint)}
-  .clock{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface-2)}
+  .p-name{flex:1 1 auto;min-width:0;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .captured{flex:0 0 auto;font-size:13px;color:var(--text-muted);letter-spacing:-1px}
+  .mat-diff{flex:0 0 auto;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mint)}
+  .clock{flex:0 0 auto;min-width:52px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--surface-2)}
   .clock.low{color:var(--red)}
   .board-wrap{width:100%;max-width:560px;display:flex;gap:8px;align-items:stretch}
   .eval-bar{width:22px;border-radius:6px;background:#0f172a;position:relative;overflow:hidden;border:1px solid var(--border-hi);flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end}
@@ -57,9 +57,9 @@
   .p.w{color:#fff;-webkit-text-stroke:1.2px #0f172a}
   .p.b{color:#0f172a;-webkit-text-stroke:1.1px #e2e8f0}
   .quick-bar{width:100%;max-width:560px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .quick-input{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px}
+  .quick-input{flex:1 1 160px;min-width:0;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px}
   .quick-input:focus{outline:none;border-color:var(--accent)}
-  button.btn{font:inherit;font-weight:600;font-size:13.5px;padding:9px 15px;border-radius:8px;cursor:pointer;border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text);transition:all .15s}
+  button.btn{flex:0 0 auto;white-space:nowrap;font:inherit;font-weight:600;font-size:13.5px;padding:9px 15px;border-radius:8px;cursor:pointer;border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text);transition:all .15s}
   button.btn:hover:not(:disabled){background:var(--surface-3)}
   button.btn:disabled{opacity:.35;cursor:not-allowed}
   button.btn.primary{background:var(--accent);color:#04131c;border-color:var(--accent)}
@@ -71,10 +71,12 @@
   .status-banner.bad{border-color:rgba(248,113,113,.4);color:var(--red);background:rgba(248,113,113,.06)}
   .side-col{display:flex;flex-direction:column;gap:14px;min-width:0}
   .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--text-dim)}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--text-dim);white-space:nowrap}
+  .panel-head>span:first-child{flex:0 0 auto}
+  .panel-head>span:last-child:not(:first-child),.panel-head>button{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
   .panel-body{padding:14px}
   .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);padding:3px;border-radius:8px;border:1px solid var(--border)}
-  .seg button{border:0;background:transparent;color:var(--text-dim);padding:6px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .seg button{border:0;background:transparent;color:var(--text-dim);padding:6px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .seg button.on{background:var(--surface-2);color:var(--accent)}
   .moves-box{height:185px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:12.5px}
   .move-row{display:grid;grid-template-columns:38px 1fr 1fr;padding:5px 14px;border-bottom:1px solid rgba(255,255,255,.03)}
@@ -164,7 +166,7 @@
       </div>
 
       <div class="quick-bar" id="solo-bar">
-        <input class="quick-input" id="in-link" placeholder="วางลิงก์เกม lichess.org/XXXXXXXX หรือ Game ID..." spellcheck="false" autocomplete="off">
+        <input class="quick-input" id="in-link" placeholder="วางลิงก์เกม lichess.org/XXXXXXXX" spellcheck="false" autocomplete="off">
         <button class="btn primary" id="btn-start">เริ่มเล่น</button>
         <button class="btn" id="btn-pause" disabled>พัก</button>
         <button class="btn" id="btn-stop" disabled>หยุด</button>
@@ -223,14 +225,22 @@
     </div>
     <div class="drawer-body">
       <div class="field">
-        <label for="in-base">API Base URL</label>
-        <input type="text" id="in-base" spellcheck="false" placeholder="https://api.maxplus-ai.cc/claude-lite/v1">
-        <div class="hint">ใช้ค่านี้กับทุกคำขอ LLM และการดึงรายการโมเดล</div>
+        <label>ผู้ให้บริการ AI (ตัวแรกใช้ก่อน · ตัวที่สองเป็นตัวสำรอง)</label>
+        <div class="chips" id="prov-order"></div>
+        <div class="chips"><button class="chip" type="button" id="btn-swap-prov">สลับหลัก / สำรอง</button></div>
+        <div class="hint">ตัวหลักล่ม (401 / 429 / 5xx / เน็ตหลุด) ระบบจะสลับไปตัวสำรองให้เอง 45 วินาที</div>
       </div>
 
       <div class="field">
-        <label for="in-key">MaxPlus API Key</label>
-        <input type="password" id="in-key" spellcheck="false" autocomplete="off">
+        <label for="in-key-gemini">คีย์ Gemini Enterprise</label>
+        <input type="password" id="in-key-gemini" spellcheck="false" autocomplete="off" placeholder="ccsk-…">
+        <div class="hint">api.maxplus-ai.cc/gemini-enterprise/v1 · /v1beta/models</div>
+      </div>
+
+      <div class="field">
+        <label for="in-key-claude">คีย์ Claude Lite</label>
+        <input type="password" id="in-key-claude" spellcheck="false" autocomplete="off" placeholder="ccsk-…">
+        <div class="hint">api.maxplus-ai.cc/claude-lite/v1 · /v1/messages</div>
       </div>
 
       <div class="field">
@@ -284,7 +294,7 @@
       <div class="box-sub" id="set-solo">
         <div class="box-sub-title">โมเดลฝ่ายบอท</div>
         <div class="field">
-          <input type="text" id="in-models" spellcheck="false" placeholder="claude-lite, อีกชื่อ, ...">
+          <input type="text" id="in-models" spellcheck="false" placeholder="gemini-2.5-pro, claude-sonnet-4-5, ...">
         </div>
         <div class="chips" id="cat-solo"></div>
         <div class="chips" id="sel-solo"></div>
@@ -361,8 +371,28 @@ const on = (sel, ev, fn) => {
 const tog = (sel, cls, cond) => { const el = $(sel); if (el) el.classList.toggle(cls, !!cond); };
 const show = (sel, cond) => { const el = $(sel); if (el) el.classList.toggle("hidden", !cond); };
 
-const DEFAULT_BASE = "https://api.maxplus-ai.cc/claude-lite/v1";
-const DEFAULT_KEY = "ccsk-46db07de86578f7dfa372c337e50a19c8ec4e17e8d19169013a1ba74b4922fc2";
+const HOST = "https://api.maxplus-ai.cc";
+const PROVIDERS = {
+  gemini: {
+    id: "gemini",
+    label: "Gemini Enterprise",
+    base: HOST + "/gemini-enterprise",
+    key: "ccsk-656edbc6322c5b931e3a2f493ecc1854e5aad23cd84e216b3774f876ad716faa",
+    modelPaths: ["/v1/models", "/v1beta/models"],
+    chatPaths: ["/v1/responses", "/v1beta/models/{model}:generateContent", "/v1beta/models/{model}"],
+    style: "gemini"
+  },
+  claude: {
+    id: "claude",
+    label: "Claude Lite",
+    base: HOST + "/claude-lite",
+    key: "ccsk-a1be7c531bd08192149f7ec537cbfbf856d8076747dafff647e9214df2030381",
+    modelPaths: ["/v1/models"],
+    chatPaths: ["/v1/chat/completions", "/v1/messages"],
+    style: "claude"
+  }
+};
+const DEFAULT_MODELS = "gemini-2.5-pro, claude-sonnet-4-5";
 const SF_URL_DEFAULT = "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish-nnue-16.js";
 
 const S = {
@@ -372,7 +402,9 @@ const S = {
   depth: 3,
   trail: 14,
   token: "",
-  key: "",
+  keys: { gemini: "", claude: "" },
+  provOrder: ["gemini", "claude"],
+  downUntil: { gemini: 0, claude: 0 },
   myId: null,
   myColor: null,
   gameId: null,
@@ -404,7 +436,24 @@ const S = {
 };
 function sideOf(t){ return t === "solo" ? S.solo : S.sides[t]; }
 function sideFor(color){ return S.sides[color]; }
-function base(){ const el = $("#in-base"); return ((el && el.value.trim()) || DEFAULT_BASE).replace(/\/+$/, ""); }
+function provOrder(){
+  const o = (S.provOrder || []).filter(id => PROVIDERS[id]);
+  return o.length ? o : ["gemini", "claude"];
+}
+function keyOf(id){ return String((S.keys && S.keys[id]) || "").trim(); }
+function provDown(id){ return (S.downUntil[id] || 0) > Date.now(); }
+function markDown(id){ S.downUntil[id] = Date.now() + 45000; }
+function renderProvOrder(){
+  const box = $("#prov-order");
+  if (!box) return;
+  box.innerHTML = "";
+  provOrder().forEach((id, i) => {
+    const s = document.createElement("span");
+    s.className = "chip" + (i === 0 ? " on" : "");
+    s.textContent = (i === 0 ? "1 · หลัก · " : "2 · สำรอง · ") + PROVIDERS[id].label;
+    box.appendChild(s);
+  });
+}
 
 /* ---------- Sound ---------- */
 let actx = null;
@@ -458,28 +507,399 @@ function setStatus(t, cls){
   e.className = "status-banner" + (cls ? " " + cls : "");
 }
 
-/* ---------- Chess library ---------- */
-const CHESS_CDNS = [
-  "https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.min.js",
-  "https://unpkg.com/chess.js@0.13.4/chess.min.js"
-];
+/* ---------- Chess core (ฝังในไฟล์ ไม่ต้องโหลดจาก CDN) ---------- */
+const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const FILE_CH = "abcdefgh";
+const KNIGHT_D = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const DIAG_D = [[-1,-1],[-1,1],[1,-1],[1,1]];
+const ORTH_D = [[-1,0],[1,0],[0,-1],[0,1]];
+const ALL8_D = [...DIAG_D, ...ORTH_D];
+const sqName = i => FILE_CH[i & 7] + (8 - (i >> 3));
+const sqIdx = s => {
+  const m = /^([a-h])([1-8])$/.exec(String(s));
+  return m ? (8 - Number(m[2])) * 8 + FILE_CH.indexOf(m[1]) : -1;
+};
+const isWhitePiece = p => p === p.toUpperCase();
+
+class Chess {
+  constructor(fen){ this.load(fen || START_FEN); }
+  load(fen){
+    const parts = String(fen).trim().split(/\s+/);
+    const rows = parts[0].split("/");
+    if (rows.length !== 8) throw new Error("FEN ไม่ถูกต้อง");
+    const board = new Array(64).fill(null);
+    for (let r = 0; r < 8; r++){
+      let f = 0;
+      for (const ch of rows[r]){
+        if (ch >= "1" && ch <= "8") f += Number(ch);
+        else {
+          if (f > 7) throw new Error("FEN ไม่ถูกต้อง");
+          board[r * 8 + f] = ch;
+          f++;
+        }
+      }
+      if (f !== 8) throw new Error("FEN ไม่ถูกต้อง");
+    }
+    this._board = board;
+    this._turn = parts[1] === "b" ? "b" : "w";
+    const cast = parts[2] || "-";
+    this._castling = { K: cast.includes("K"), Q: cast.includes("Q"), k: cast.includes("k"), q: cast.includes("q") };
+    this._ep = parts[3] && parts[3] !== "-" ? sqIdx(parts[3]) : -1;
+    this._half = Number(parts[4] || 0) || 0;
+    this._full = Number(parts[5] || 1) || 1;
+    this._san = [];
+    this._hist = [];
+    return this;
+  }
+  reset(){ return this.load(START_FEN); }
+  fen(){
+    const rows = [];
+    for (let r = 0; r < 8; r++){
+      let s = "", empty = 0;
+      for (let f = 0; f < 8; f++){
+        const p = this._board[r * 8 + f];
+        if (!p) empty++;
+        else { if (empty){ s += empty; empty = 0; } s += p; }
+      }
+      if (empty) s += empty;
+      rows.push(s);
+    }
+    const c = this._castling;
+    const cast = (c.K ? "K" : "") + (c.Q ? "Q" : "") + (c.k ? "k" : "") + (c.q ? "q" : "");
+    return `${rows.join("/")} ${this._turn} ${cast || "-"} ${this._ep >= 0 ? sqName(this._ep) : "-"} ${this._half} ${this._full}`;
+  }
+  board(){
+    const out = [];
+    for (let r = 0; r < 8; r++){
+      const row = [];
+      for (let f = 0; f < 8; f++){
+        const p = this._board[r * 8 + f];
+        row.push(p ? { type: p.toLowerCase(), color: isWhitePiece(p) ? "w" : "b" } : null);
+      }
+      out.push(row);
+    }
+    return out;
+  }
+  turn(){ return this._turn; }
+  history(){ return this._san.slice(); }
+  pgn(){
+    const out = [];
+    this._san.forEach((s, i) => {
+      if (i % 2 === 0) out.push((i / 2 + 1) + ".");
+      out.push(s);
+    });
+    return out.join(" ");
+  }
+  _kingSq(color){
+    const k = color === "w" ? "K" : "k";
+    for (let i = 0; i < 64; i++) if (this._board[i] === k) return i;
+    return -1;
+  }
+  _attacked(sq, by){
+    const b = this._board, white = by === "w";
+    const r = sq >> 3, f = sq & 7;
+    const pd = white ? 1 : -1;
+    for (const df of [-1, 1]){
+      const nr = r + pd, nf = f + df;
+      if (nr < 0 || nr > 7 || nf < 0 || nf > 7) continue;
+      const p = b[nr * 8 + nf];
+      if (p && p.toLowerCase() === "p" && isWhitePiece(p) === white) return true;
+    }
+    for (const [dr, df] of KNIGHT_D){
+      const nr = r + dr, nf = f + df;
+      if (nr < 0 || nr > 7 || nf < 0 || nf > 7) continue;
+      const p = b[nr * 8 + nf];
+      if (p && p.toLowerCase() === "n" && isWhitePiece(p) === white) return true;
+    }
+    for (const [dr, df] of ALL8_D){
+      const nr = r + dr, nf = f + df;
+      if (nr < 0 || nr > 7 || nf < 0 || nf > 7) continue;
+      const p = b[nr * 8 + nf];
+      if (p && p.toLowerCase() === "k" && isWhitePiece(p) === white) return true;
+    }
+    for (const [dr, df] of DIAG_D){
+      let nr = r + dr, nf = f + df;
+      while (nr >= 0 && nr <= 7 && nf >= 0 && nf <= 7){
+        const p = b[nr * 8 + nf];
+        if (p){
+          if (isWhitePiece(p) === white && "bq".includes(p.toLowerCase())) return true;
+          break;
+        }
+        nr += dr; nf += df;
+      }
+    }
+    for (const [dr, df] of ORTH_D){
+      let nr = r + dr, nf = f + df;
+      while (nr >= 0 && nr <= 7 && nf >= 0 && nf <= 7){
+        const p = b[nr * 8 + nf];
+        if (p){
+          if (isWhitePiece(p) === white && "rq".includes(p.toLowerCase())) return true;
+          break;
+        }
+        nr += dr; nf += df;
+      }
+    }
+    return false;
+  }
+  _genPseudo(color){
+    const b = this._board, out = [], white = color === "w";
+    const push = (i, to, extra) => {
+      const cap = b[to];
+      if (cap && isWhitePiece(cap) === white) return false;
+      out.push({ from: i, to, piece: b[i].toLowerCase(), captured: cap ? cap.toLowerCase() : undefined, ...extra });
+      return !cap;
+    };
+    for (let i = 0; i < 64; i++){
+      const p = b[i];
+      if (!p || isWhitePiece(p) !== white) continue;
+      const t = p.toLowerCase();
+      const r = i >> 3, f = i & 7;
+      if (t === "p"){
+        const dir = white ? -1 : 1;
+        const promoRow = white ? 0 : 7;
+        const one = i + dir * 8;
+        if ((one >> 3) === r + dir && !b[one]){
+          if ((one >> 3) === promoRow){
+            for (const pr of "qrbn") out.push({ from: i, to: one, piece: "p", promotion: pr });
+          } else {
+            out.push({ from: i, to: one, piece: "p" });
+            const two = i + dir * 16;
+            if (r === (white ? 6 : 1) && !b[two]) out.push({ from: i, to: two, piece: "p", flags: "b" });
+          }
+        }
+        for (const df of [-1, 1]){
+          const nf = f + df, nr = r + dir;
+          if (nf < 0 || nf > 7 || nr < 0 || nr > 7) continue;
+          const to = nr * 8 + nf;
+          const cap = b[to];
+          if (cap && isWhitePiece(cap) !== white){
+            if (nr === promoRow){
+              for (const pr of "qrbn") out.push({ from: i, to, piece: "p", captured: cap.toLowerCase(), promotion: pr });
+            } else out.push({ from: i, to, piece: "p", captured: cap.toLowerCase() });
+          } else if (!cap && to === this._ep){
+            out.push({ from: i, to, piece: "p", captured: "p", flags: "e" });
+          }
+        }
+        continue;
+      }
+      if (t === "n" || t === "k"){
+        for (const [dr, df] of (t === "n" ? KNIGHT_D : ALL8_D)){
+          const nr = r + dr, nf = f + df;
+          if (nr < 0 || nr > 7 || nf < 0 || nf > 7) continue;
+          push(i, nr * 8 + nf);
+        }
+        continue;
+      }
+      const dirs = t === "b" ? DIAG_D : t === "r" ? ORTH_D : ALL8_D;
+      for (const [dr, df] of dirs){
+        let nr = r + dr, nf = f + df;
+        while (nr >= 0 && nr <= 7 && nf >= 0 && nf <= 7){
+          if (!push(i, nr * 8 + nf)) break;
+          nr += dr; nf += df;
+        }
+      }
+    }
+    const kingSq = white ? 60 : 4;
+    if (b[kingSq] && b[kingSq].toLowerCase() === "k"){
+      const opp = white ? "b" : "w";
+      const rights = white ? [this._castling.K, this._castling.Q] : [this._castling.k, this._castling.q];
+      const rookSq = white ? [63, 56] : [7, 0];
+      const empty = white ? [[61, 62], [59, 58, 57]] : [[5, 6], [3, 2, 1]];
+      const target = white ? [62, 58] : [6, 2];
+      const steps = white ? [[61, 62], [59, 58]] : [[5, 6], [3, 2]];
+      for (let s = 0; s < 2; s++){
+        if (!rights[s]) continue;
+        const rook = b[rookSq[s]];
+        if (!rook || rook.toLowerCase() !== "r") continue;
+        if (empty[s].some(x => b[x])) continue;
+        if (this._attacked(kingSq, opp)) continue;
+        if (steps[s].some(x => this._attacked(x, opp))) continue;
+        out.push({ from: kingSq, to: target[s], piece: "k", flags: s === 0 ? "k" : "q" });
+      }
+    }
+    return out;
+  }
+  _doMove(mv){
+    const b = this._board;
+    const white = isWhitePiece(b[mv.from]);
+    const rec = {
+      mv,
+      captured: b[mv.to],
+      epCapSq: -1,
+      castling: { ...this._castling },
+      ep: this._ep,
+      half: this._half,
+      full: this._full
+    };
+    b[mv.to] = mv.promotion ? (white ? mv.promotion.toUpperCase() : mv.promotion) : b[mv.from];
+    b[mv.from] = null;
+    if (mv.flags === "e"){
+      const capSq = white ? mv.to + 8 : mv.to - 8;
+      rec.epCapSq = capSq;
+      rec.captured = b[capSq];
+      b[capSq] = null;
+    }
+    if (mv.flags === "k"){ const r = white ? 63 : 7; b[mv.to - 1] = b[r]; b[r] = null; }
+    if (mv.flags === "q"){ const r = white ? 56 : 0; b[mv.to + 1] = b[r]; b[r] = null; }
+    if (mv.piece === "k"){
+      if (white){ this._castling.K = this._castling.Q = false; }
+      else { this._castling.k = this._castling.q = false; }
+    }
+    if (mv.piece === "r"){
+      if (mv.from === 63) this._castling.K = false;
+      if (mv.from === 56) this._castling.Q = false;
+      if (mv.from === 7) this._castling.k = false;
+      if (mv.from === 0) this._castling.q = false;
+    }
+    if (mv.to === 63) this._castling.K = false;
+    if (mv.to === 56) this._castling.Q = false;
+    if (mv.to === 7) this._castling.k = false;
+    if (mv.to === 0) this._castling.q = false;
+    this._ep = mv.flags === "b" ? (mv.from + mv.to) / 2 : -1;
+    this._half = (mv.piece === "p" || rec.captured) ? 0 : this._half + 1;
+    return rec;
+  }
+  _undoMove(rec){
+    const b = this._board, mv = rec.mv;
+    const white = isWhitePiece(b[mv.to]);
+    b[mv.from] = mv.promotion ? (white ? "P" : "p") : b[mv.to];
+    b[mv.to] = rec.captured || null;
+    if (rec.epCapSq >= 0){ b[mv.to] = null; b[rec.epCapSq] = rec.captured; }
+    if (mv.flags === "k"){ const r = white ? 63 : 7; b[r] = b[mv.to - 1]; b[mv.to - 1] = null; }
+    if (mv.flags === "q"){ const r = white ? 56 : 0; b[r] = b[mv.to + 1]; b[mv.to + 1] = null; }
+    this._castling = rec.castling;
+    this._ep = rec.ep;
+    this._half = rec.half;
+    this._full = rec.full;
+  }
+  _legalMoves(color){
+    const me = color || this._turn;
+    const opp = me === "w" ? "b" : "w";
+    const out = [];
+    for (const mv of this._genPseudo(me)){
+      const rec = this._doMove(mv);
+      const k = this._kingSq(me);
+      const ok = k >= 0 && !this._attacked(k, opp);
+      this._undoMove(rec);
+      if (ok) out.push(mv);
+    }
+    return out;
+  }
+  _san(mv, legal){
+    const me = isWhitePiece(this._board[mv.from]) ? "w" : "b";
+    let s;
+    if (mv.flags === "k") s = "O-O";
+    else if (mv.flags === "q") s = "O-O-O";
+    else {
+      s = "";
+      if (mv.piece !== "p"){
+        s += mv.piece.toUpperCase();
+        const rivals = legal.filter(o => o !== mv && o.piece === mv.piece && o.to === mv.to);
+        if (rivals.length){
+          const sameFile = rivals.some(o => (o.from & 7) === (mv.from & 7));
+          const sameRank = rivals.some(o => (o.from >> 3) === (mv.from >> 3));
+          if (!sameFile) s += FILE_CH[mv.from & 7];
+          else if (!sameRank) s += String(8 - (mv.from >> 3));
+          else s += sqName(mv.from);
+        }
+      } else if (mv.captured) s += FILE_CH[mv.from & 7];
+      if (mv.captured) s += "x";
+      s += sqName(mv.to);
+      if (mv.promotion) s += "=" + mv.promotion.toUpperCase();
+    }
+    const rec = this._doMove(mv);
+    const opp = me === "w" ? "b" : "w";
+    const k = this._kingSq(opp);
+    if (k >= 0 && this._attacked(k, me)) s += this._legalMoves(opp).length ? "+" : "#";
+    this._undoMove(rec);
+    return s;
+  }
+  moves(opts){
+    const o = opts || {};
+    const legal = this._legalMoves();
+    const list = legal
+      .filter(mv => !o.square || sqName(mv.from) === o.square)
+      .map(mv => ({
+        color: this._turn,
+        from: sqName(mv.from),
+        to: sqName(mv.to),
+        piece: mv.piece,
+        captured: mv.captured,
+        promotion: mv.promotion,
+        flags: mv.flags || "",
+        san: this._san(mv, legal)
+      }));
+    return o.verbose ? list : list.map(m => m.san);
+  }
+  move(input){
+    const legal = this._legalMoves();
+    let mv = null;
+    if (typeof input === "string"){
+      for (const m of legal) if (this._san(m, legal) === input){ mv = m; break; }
+    } else if (input && input.from && input.to){
+      const from = sqIdx(input.from), to = sqIdx(input.to);
+      const promo = input.promotion ? String(input.promotion).toLowerCase() : "";
+      const hits = legal.filter(m => m.from === from && m.to === to);
+      mv = (promo ? hits.find(m => m.promotion === promo) : hits[0]) || null;
+    }
+    if (!mv) return null;
+    const san = this._san(mv, legal);
+    const rec = this._doMove(mv);
+    this._san.push(san);
+    this._hist.push(rec);
+    this._turn = this._turn === "w" ? "b" : "w";
+    if (this._turn === "w") this._full++;
+    return {
+      color: this._turn === "w" ? "b" : "w",
+      from: sqName(mv.from),
+      to: sqName(mv.to),
+      piece: mv.piece,
+      captured: mv.captured,
+      promotion: mv.promotion,
+      flags: mv.flags || "",
+      san
+    };
+  }
+  undo(){
+    const rec = this._hist.pop();
+    if (!rec) return null;
+    const san = this._san.pop();
+    this._turn = this._turn === "w" ? "b" : "w";
+    this._undoMove(rec);
+    if (this._turn === "b") this._full = Math.max(1, this._full - 1);
+    return { san };
+  }
+  in_check(){
+    const k = this._kingSq(this._turn);
+    return k >= 0 && this._attacked(k, this._turn === "w" ? "b" : "w");
+  }
+  in_checkmate(){ return this.in_check() && !this._legalMoves().length; }
+  in_stalemate(){ return !this.in_check() && !this._legalMoves().length; }
+  insufficient_material(){
+    const rest = this._board.filter(p => p && p.toLowerCase() !== "k").map(p => p.toLowerCase());
+    return rest.length === 0 || (rest.length === 1 && (rest[0] === "n" || rest[0] === "b"));
+  }
+  in_threefold_repetition(){
+    const key = f => f.split(" ").slice(0, 4).join(" ");
+    const cur = key(this.fen());
+    const probe = new Chess(this.fen());
+    let count = 1;
+    const recs = this._hist.slice();
+    for (let i = recs.length - 1; i >= 0; i--){
+      probe._undoMove(recs[i]);
+      probe._turn = probe._turn === "w" ? "b" : "w";
+      if (key(probe.fen()) === cur) count++;
+    }
+    return count >= 3;
+  }
+  in_draw(){ return this._half >= 100 || this.insufficient_material(); }
+  game_over(){ return this.in_checkmate() || this.in_stalemate() || this._half >= 100; }
+}
+window.Chess = Chess;
+
 function ensureChess(){
   if (window.Chess) return Promise.resolve(true);
-  if (S.chessLoading) return S.chessLoading;
-  S.chessLoading = new Promise(resolve => {
-    let i = 0;
-    const next = () => {
-      if (window.Chess) return resolve(true);
-      if (i >= CHESS_CDNS.length) return resolve(false);
-      const sc = document.createElement("script");
-      sc.src = CHESS_CDNS[i++];
-      sc.onload = () => resolve(!!window.Chess);
-      sc.onerror = () => next();
-      document.head.appendChild(sc);
-    };
-    next();
-  });
-  return S.chessLoading;
+  return Promise.resolve(false);
 }
 
 /* ---------- Models ---------- */
@@ -558,22 +978,36 @@ function candidates(side){
   return alive;
 }
 async function fetchCatalog(){
-  const keyEl = $("#in-key");
-  const key = keyEl ? keyEl.value.trim() : "";
-  if (!key) return log("กรุณาใส่ MaxPlus API Key ก่อน", "err");
+  const ids = provOrder().filter(id => keyOf(id));
+  if (!ids.length) return log("ใส่คีย์ผู้ให้บริการอย่างน้อยหนึ่งตัวก่อน", "err");
   log("กำลังดึงรายการโมเดล…");
-  try {
-    const r = await fetch(base() + "/models", { headers: { "Authorization": "Bearer " + key } });
-    if (!r.ok) return log("ดึงรายการไม่ผ่าน " + r.status, "err");
-    const j = await r.json();
-    const list = (j.data || j.models || j.model_list || [])
-      .map(x => (typeof x === "string" ? x : x.id || x.name))
-      .filter(x => typeof x === "string" && x);
-    if (!list.length) return log("ไม่พบรายการโมเดล", "warn");
-    S.catalog = [...new Set(list)].sort();
-    renderAllPickers();
-    log("พบ " + S.catalog.length + " โมเดล", "ok");
-  } catch (e){ log("ดึงรายการไม่ผ่าน: " + e.message, "err"); }
+  const found = new Set();
+  for (const id of ids){
+    const prov = PROVIDERS[id];
+    for (const p of prov.modelPaths){
+      try {
+        const r = await fetch(prov.base + p, {
+          headers: {
+            "Authorization": "Bearer " + keyOf(id),
+            "x-api-key": keyOf(id),
+            "anthropic-version": "2023-06-01"
+          }
+        });
+        if (!r.ok){ log(`${prov.label} ${p} → HTTP ${r.status}`, "warn"); continue; }
+        const j = await r.json();
+        const arr = j.data || j.models || j.model_list || [];
+        for (const x of arr){
+          const n = typeof x === "string" ? x : (x.id || x.name || x.model);
+          if (typeof n === "string" && n) found.add(n.replace(/^models\//, ""));
+        }
+        if (found.size) break;
+      } catch (e){ log(`${prov.label} ${p} → ${e.message}`, "warn"); }
+    }
+  }
+  if (!found.size) return log("ไม่พบรายการโมเดลจากผู้ให้บริการทั้งหมด", "err");
+  S.catalog = [...found].sort();
+  renderAllPickers();
+  log("พบ " + S.catalog.length + " โมเดล", "ok");
 }
 
 /* ---------- Board ---------- */
@@ -728,13 +1162,19 @@ function updateMoveList(){
   box.scrollTop = box.scrollHeight;
 }
 
+let START_BOARD = null;
+function startBoard(){
+  if (!START_BOARD) START_BOARD = new Chess().board();
+  return START_BOARD;
+}
+
 function render(){
   if (squares.length !== 64) buildBoard();
   const g = S.game;
   const autoFlip = S.ui === "solo" && S.myColor === "b";
   const flip = S.flipped ? !autoFlip : autoFlip;
   const cells = flip ? [...squares].reverse() : squares;
-  const b = g ? g.board() : null;
+  const b = g ? g.board() : startBoard();
   const checkSq = g && g.in_check() ? findKing(g, g.turn()) : null;
 
   for (let i = 0; i < 64; i++){
@@ -932,14 +1372,115 @@ function buildPrompt(g, legal, color, retry, strict){
   return { sys, user };
 }
 
-async function tryModel(model, sys, user, signal){
+function buildBody(path, model, sys, user){
+  if (path.includes("/responses")){
+    return { model, instructions: sys, input: user, temperature: 0.2, max_output_tokens: 400 };
+  }
+  if (path.includes(":generateContent")){
+    return {
+      systemInstruction: { parts: [{ text: sys }] },
+      contents: [{ role: "user", parts: [{ text: user }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 400 }
+    };
+  }
+  if (path.includes("/messages")){
+    return { model, max_tokens: 400, temperature: 0.2, system: sys, messages: [{ role: "user", content: user }] };
+  }
+  return {
+    model,
+    temperature: 0.2,
+    max_tokens: 400,
+    messages: [
+      { role: "system", content: sys },
+      { role: "user", content: user }
+    ]
+  };
+}
+function readText(j){
+  if (!j) return "";
+  if (typeof j.output_text === "string" && j.output_text) return j.output_text;
+  if (Array.isArray(j.output)){
+    const t = j.output.flatMap(o => (o && o.content) || []).map(c => (c && c.text) || "").join("");
+    if (t) return t;
+  }
+  if (Array.isArray(j.candidates)){
+    const t = j.candidates
+      .flatMap(c => (c && c.content && c.content.parts) || [])
+      .map(p => (p && p.text) || "").join("");
+    if (t) return t;
+  }
+  if (Array.isArray(j.content)){
+    const t = j.content.map(c => (c && c.text) || "").join("");
+    if (t) return t;
+  }
+  if (j.choices && j.choices[0] && j.choices[0].message) return j.choices[0].message.content || "";
+  if (typeof j.content === "string") return j.content;
+  if (typeof j.text === "string") return j.text;
+  return "";
+}
+async function tryProvider(prov, model, sys, user, signal){
+  let last = { ok: false, modelError: false, providerError: true, detail: "ไม่มีปลายทาง" };
+  for (const tpl of prov.chatPaths){
+    const path = tpl.replace("{model}", encodeURIComponent(model));
+    if (path === "/v1/chat/completions"){
+      const fast = await tryModel(prov, model, sys, user, signal);
+      if (fast.ok) return { ok: true, text: fast.text };
+      if (fast.modelError){
+        last = { ok: false, modelError: true, providerError: false, detail: fast.detail };
+        continue;
+      }
+      if (fast.detail === "หมดเวลา" || fast.detail === "คำตอบว่าง"){
+        last = { ok: false, modelError: false, providerError: false, detail: fast.detail };
+        continue;
+      }
+      return { ok: false, modelError: false, providerError: true, detail: fast.detail };
+    }
+    let r;
+    try {
+      r = await fetch(prov.base + path, {
+        method: "POST",
+        signal,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + keyOf(prov.id),
+          "x-api-key": keyOf(prov.id),
+          "anthropic-version": "2023-06-01"
+        },
+        body: JSON.stringify(buildBody(path, model, sys, user))
+      });
+    } catch (e){
+      if (e && e.name === "AbortError") return { ok: false, modelError: false, providerError: false, detail: "หมดเวลา" };
+      return { ok: false, modelError: false, providerError: true, detail: e.message };
+    }
+    if (r.ok){
+      let j = null;
+      try { j = await r.json(); } catch { j = null; }
+      const text = readText(j);
+      if (text) return { ok: true, text };
+      last = { ok: false, modelError: false, providerError: false, detail: "คำตอบว่าง" };
+      continue;
+    }
+    if (r.status === 404 || r.status === 405){
+      last = { ok: false, modelError: false, providerError: false, detail: "HTTP " + r.status };
+      continue;
+    }
+    if (r.status === 400 || r.status === 422){
+      last = { ok: false, modelError: true, providerError: false, detail: "HTTP " + r.status };
+      continue;
+    }
+    return { ok: false, modelError: false, providerError: true, detail: "HTTP " + r.status };
+  }
+  if (last.detail === "HTTP 404" || last.detail === "HTTP 405") last.modelError = true;
+  return last;
+}
+async function tryModel(prov, model, sys, user, signal){
   try {
-    const r = await fetch(base() + "/chat/completions", {
+    const r = await fetch(prov.base + "/v1/chat/completions", {
       method: "POST",
       signal,
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + S.key
+        "Authorization": "Bearer " + keyOf(prov.id)
       },
       body: JSON.stringify({
         model,
@@ -975,24 +1516,46 @@ async function callLLM(g, legal, color, retry, strict){
   const tag = S.ui === "duel" ? (color === "w" ? "ขาว" : "ดำ") : "";
   try {
     for (const model of list){
-      const r = await tryModel(model, sys, user, ctrl.signal);
-      if (r.ok){
-        if (side.good !== model){
-          side.good = model;
-          renderAllPickers();
-          log(`${tag} ใช้โมเดล ${model}`, "ok");
-        }
-        return { text: r.text, model };
+      const withKey = provOrder().filter(id => keyOf(id));
+      if (!withKey.length){
+        log(`${tag} ยังไม่ได้ใส่คีย์ผู้ให้บริการ`, "err");
+        return { text: "", model: null };
       }
-      if (r.modelError){
+      const alive = withKey.filter(id => !provDown(id));
+      const chain = alive.length ? alive : withKey;
+      let dead = false, answered = false, detail = "";
+      for (const id of chain){
+        const prov = PROVIDERS[id];
+        const r = await tryProvider(prov, model, sys, user, ctrl.signal);
+        if (r.ok){
+          if (side.good !== model){
+            side.good = model;
+            renderAllPickers();
+            log(`${tag} ใช้โมเดล ${model} ผ่าน ${prov.label}`, "ok");
+          }
+          return { text: r.text, model };
+        }
+        detail = r.detail;
+        if (r.providerError){
+          markDown(id);
+          log(`${tag} ${prov.label} ขัดข้อง (${r.detail}) — สลับไปตัวสำรอง`, "warn");
+          continue;
+        }
+        if (r.modelError){ dead = true; break; }
+        answered = true;
+        break;
+      }
+      if (dead){
         side.dead.add(model);
         if (side.good === model) side.good = null;
         renderAllPickers();
-        log(`${tag} โมเดล ${model} ใช้ไม่ได้ — ข้าม (${r.detail})`, "warn");
+        log(`${tag} โมเดล ${model} ใช้ไม่ได้ — ข้าม (${detail})`, "warn");
         continue;
       }
-      log(`${tag} โมเดล ${model} ตอบ ${r.detail}`, "warn");
-      return { text: "", model };
+      if (answered){
+        log(`${tag} โมเดล ${model} ตอบ ${detail}`, "warn");
+        return { text: "", model };
+      }
     }
     log(`${tag} โมเดลหมดรายการ — ใช้ engine`, "err");
     return { text: "", model: null };
@@ -1093,7 +1656,7 @@ async function lichess(path, opts, color){
 function validate(){
   const errs = [];
   if (!window.Chess) errs.push("ไลบรารีหมากรุกกำลังโหลด");
-  if (!S.key && S.mode !== "engine") errs.push("ยังไม่ได้ใส่ MaxPlus API Key (กด ⚙️ ตั้งค่า)");
+  if (S.mode !== "engine" && !provOrder().some(id => keyOf(id))) errs.push("ยังไม่ได้ใส่คีย์ผู้ให้บริการ (กด ⚙️ ตั้งค่า)");
   if (S.mode !== "engine"){
     if (S.ui === "duel"){
       if (!S.sides.w.models.length) errs.push("ยังไม่ได้เลือกโมเดลฝ่ายขาว");
@@ -1113,7 +1676,8 @@ function validate(){
 
 function readForm(){
   const v = sel => { const el = $(sel); return el ? el.value.trim() : ""; };
-  S.key = v("#in-key");
+  S.keys.gemini = v("#in-key-gemini");
+  S.keys.claude = v("#in-key-claude");
   S.mode = v("#in-mode") || "hybrid";
   S.engineKind = v("#in-engine") || "stockfish";
   S.depth = Number(v("#in-depth") || 3);
@@ -1125,7 +1689,9 @@ function readForm(){
   const dl = $("#d-local");
   S.duelLocal = !!(dl && dl.checked);
 
-  LS.set("lp_key", S.key);
+  LS.set("lp_key_gemini", S.keys.gemini);
+  LS.set("lp_key_claude", S.keys.claude);
+  LS.set("lp_prov", provOrder().join(","));
   LS.set("lp_mode", S.mode);
   LS.set("lp_engine", S.engineKind);
   LS.set("lp_base", v("#in-base"));
@@ -1657,7 +2223,14 @@ on("#in-sfurl", "change", e => {
   SF.ready = false;
   SF.loading = null;
 });
-on("#in-base", "change", e => { LS.set("lp_base", e.target.value.trim()); });
+on("#in-key-gemini", "input", e => { S.keys.gemini = e.target.value.trim(); LS.set("lp_key_gemini", S.keys.gemini); });
+on("#in-key-claude", "input", e => { S.keys.claude = e.target.value.trim(); LS.set("lp_key_claude", S.keys.claude); });
+on("#btn-swap-prov", "click", () => {
+  S.provOrder = provOrder().slice().reverse();
+  LS.set("lp_prov", S.provOrder.join(","));
+  renderProvOrder();
+  log("สลับผู้ให้บริการหลักเป็น " + PROVIDERS[S.provOrder[0]].label, "ok");
+});
 on("#in-depth", "input", e => {
   S.depth = Number(e.target.value);
   setTxt("#depth-val", e.target.value);
@@ -1729,10 +2302,10 @@ function boot(){
 
     const fill = (sel, val) => { const el = $(sel); if (el) el.value = val; };
     fill("#in-theme", savedTheme);
-    fill("#in-base", LS.get("lp_base", DEFAULT_BASE));
     fill("#in-sfurl", LS.get("lp_sfurl", ""));
     fill("#in-token", LS.get("lp_token", ""));
-    fill("#in-key", LS.get("lp_key", DEFAULT_KEY));
+    fill("#in-key-gemini", LS.get("lp_key_gemini", PROVIDERS.gemini.key));
+    fill("#in-key-claude", LS.get("lp_key_claude", PROVIDERS.claude.key));
     fill("#in-mode", LS.get("lp_mode", "hybrid"));
     fill("#in-engine", LS.get("lp_engine", "stockfish"));
     fill("#in-depth", LS.get("lp_depth", "3"));
@@ -1746,13 +2319,17 @@ function boot(){
     setTxt("#trail-val", String(LS.get("lp_trail", "14")));
 
     S.token = LS.get("lp_token", "").trim();
-    S.key = LS.get("lp_key", DEFAULT_KEY).trim();
+    S.keys.gemini = LS.get("lp_key_gemini", PROVIDERS.gemini.key).trim();
+    S.keys.claude = LS.get("lp_key_claude", PROVIDERS.claude.key).trim();
+    const savedOrder = (LS.get("lp_prov", "gemini,claude") || "").split(",").filter(id => PROVIDERS[id]);
+    S.provOrder = savedOrder.length === 2 ? savedOrder : ["gemini", "claude"];
+    renderProvOrder();
     S.mode = LS.get("lp_mode", "hybrid");
     S.engineKind = LS.get("lp_engine", "stockfish");
     S.depth = Number(LS.get("lp_depth", "3"));
     S.trail = Number(LS.get("lp_trail", "14"));
     S.duelLocal = LS.get("lp_dlocal", "") === "1";
-    S.solo.models = parseModels(LS.get("lp_models", "claude-lite"));
+    S.solo.models = parseModels(LS.get("lp_models", DEFAULT_MODELS));
     S.sides.w.models = parseModels(LS.get("lp_dwm", ""));
     S.sides.b.models = parseModels(LS.get("lp_dbm", ""));
     syncInput("solo");
