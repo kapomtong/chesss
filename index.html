@@ -177,7 +177,7 @@
         <button class="btn" id="btn-pgn" title="คัดลอก PGN">📋 คัดลอก PGN</button>
       </div>
 
-      <div class="status-banner" id="status">พร้อมใช้งาน — ตั้งค่า Token และโมเดลได้ที่ปุ่ม ⚙️ ตั้งค่า</div>
+      <div class="status-banner" id="status">พร้อมใช้งาน — ใส่ Token (บัญชี BOT หรือบัญชีผู้เล่น) และเลือกโมเดลได้ที่ปุ่ม ⚙️ ตั้งค่า</div>
     </section>
 
     <aside class="side-col">
@@ -223,9 +223,12 @@
     </div>
     <div class="drawer-body">
       <div class="field">
-        <label for="in-token">Lichess BOT Token (โหมดบอท vs คน)</label>
+        <label for="in-token">Lichess Token (โหมดบอท vs คน)</label>
         <input type="password" id="in-token" spellcheck="false" autocomplete="off">
-        <div class="hint">สร้าง Token ที่ <a href="https://lichess.org/account/oauth/token" target="_blank" rel="noreferrer">lichess.org/account/oauth/token</a> — ใช้บัญชี BOT และสิทธิ์ <code>bot:play</code>; บัญชีผู้เล่นทั่วไปห้ามให้ Engine เดินแทน</div>
+        <div class="hint">สร้าง Token ที่ <a href="https://lichess.org/account/oauth/token" target="_blank" rel="noreferrer">lichess.org/account/oauth/token</a><br>
+        บัญชี BOT → สิทธิ์ <code>bot:play</code> · บัญชีผู้เล่น → สิทธิ์ <code>board:play</code> (+ <code>challenge:write</code> ถ้าจะสร้างเกม)<br>
+        บัญชีผู้เล่นต้องเป็นเกมที่บัญชีนั้นเล่นอยู่จริง ระบบเลือก Bot API / Board API ให้เองตามชนิดบัญชี</div>
+        <div class="chips"><button class="chip" id="btn-check-token" type="button">ตรวจ Token + ชนิดบัญชี</button></div>
       </div>
 
       <div class="field">
@@ -297,7 +300,7 @@
             <option value="300,0">5 นาที + 0 วินาที</option>
             <option value="300,3">5 นาที + 3 วินาที</option>
           </select>
-          <div class="hint">สร้างเกมแบบไม่จัดอันดับระหว่างบัญชี BOT เท่านั้น — Lichess ห้าม Engine ช่วยเดินในบัญชีผู้เล่นทั่วไป</div>
+          <div class="hint">สร้างเกมแบบไม่จัดอันดับระหว่างสองบัญชี — ใช้ได้ทั้งบัญชี BOT และบัญชีผู้เล่น (บัญชีผู้เล่นใช้ Board API)</div>
         </div>
         <div class="field">
           <label for="d-link">ลิงก์เกม Lichess ที่มีอยู่ (เลือกใช้ได้)</label>
@@ -315,7 +318,7 @@
             <input type="password" id="d-b-token" spellcheck="false" autocomplete="off">
           </div>
         </div>
-        <div class="hint">Token ของ BOT ทั้งสองบัญชีต้องมี <code>bot:play</code>; ฝ่ายที่สร้าง/รับคำท้าให้เปิด <code>challenge:write</code> ด้วย</div>
+        <div class="hint">BOT → <code>bot:play</code> · ผู้เล่น → <code>board:play</code>; ฝ่ายที่สร้าง/รับคำท้าให้เปิด <code>challenge:write</code> ด้วย</div>
         <div class="field">
           <label for="d-opp">บัญชีฝ่ายดำ (เติมอัตโนมัติจาก Token)</label>
           <input type="text" id="d-opp" spellcheck="false">
@@ -401,10 +404,10 @@ const S = {
   catalog: [],
   sealed: { w: [], b: [] },
   stat: { ai: 0, repair: 0, engine: 0 },
-  solo: { token: "", models: [], dead: new Set(), good: null },
+  solo: { token: "", models: [], dead: new Set(), good: null, isBot: false },
   sides: {
-    w: { token: "", models: [], dead: new Set(), good: null },
-    b: { token: "", models: [], dead: new Set(), good: null }
+    w: { token: "", models: [], dead: new Set(), good: null, isBot: false },
+    b: { token: "", models: [], dead: new Set(), good: null, isBot: false }
   }
 };
 function sideOf(t){ return t === "solo" ? S.solo : S.sides[t]; }
@@ -1074,9 +1077,21 @@ async function lichess(path, opts, color){
   });
 }
 
-function isBotAccount(account){
-  return Boolean(account && account.title === "BOT");
+/* ชนิดบัญชีคุมว่าใช้ API ชุดไหน: BOT → /api/bot/game, ผู้เล่น → /api/board/game */
+function isBotSide(color){
+  if (S.ui === "duel") return !!sideFor(color).isBot;
+  return !!S.solo.isBot;
 }
+function apiBase(color){
+  return isBotSide(color) ? "/api/bot/game" : "/api/board/game";
+}
+function scopeHint(status, bot){
+  if (status !== 401 && status !== 403) return "";
+  return bot
+    ? " — Token ต้องมีสิทธิ์ bot:play และบัญชีต้องเป็นบัญชี BOT"
+    : " — Token ต้องมีสิทธิ์ board:play และบัญชีต้องเป็นผู้เล่นในเกมนี้";
+}
+
 async function getLichessAccount(color){
   const response = await lichess("/api/account", {}, color);
   const text = await response.text().catch(() => "");
@@ -1085,12 +1100,13 @@ async function getLichessAccount(color){
   if (!response.ok || !account || !account.id){
     throw new Error(`ตรวจ Token${color ? " ฝ่าย" + (color === "w" ? "ขาว" : "ดำ") : ""} ไม่ผ่าน HTTP ${response.status}${text ? " — " + text.slice(0, 160) : ""}`);
   }
+  const bot = account.title === "BOT";
+  if (color) sideFor(color).isBot = bot;
+  else S.solo.isBot = bot;
   return account;
 }
-function requireBotAccount(account, label){
-  if (!isBotAccount(account)){
-    throw new Error(`${label || "บัญชีนี้"}ไม่ใช่ BOT — Lichess อนุญาตให้ Engine เดินอัตโนมัติผ่าน Bot API กับบัญชี BOT เท่านั้น`);
-  }
+function accountKind(account){
+  return account && account.title === "BOT" ? "BOT (Bot API)" : "ผู้เล่น (Board API)";
 }
 
 function validate(action){
@@ -1104,7 +1120,7 @@ function validate(action){
   }
   const link = $(S.ui === "duel" ? "#d-link" : "#in-link");
   if (S.ui === "duel"){
-    if (!S.duelLocal && (!S.sides.w.token || !S.sides.b.token)) errs.push("ต้องใส่ Token ของบัญชี BOT ทั้งฝ่ายขาวและฝ่ายดำ");
+    if (!S.duelLocal && (!S.sides.w.token || !S.sides.b.token)) errs.push("ต้องใส่ Token ทั้งฝ่ายขาวและฝ่ายดำ");
     if (!S.duelLocal && action === "join" && !(link && link.value.trim())) errs.push("วางลิงก์เกมที่เริ่มแล้วก่อนกดเชื่อมต่อ");
   } else {
     if (!S.token) errs.push("ยังไม่ได้ใส่ Lichess Token (กด ⚙️ ตั้งค่า)");
@@ -1178,9 +1194,9 @@ async function startSolo(){
 
   try {
     const account = await getLichessAccount();
-    requireBotAccount(account, "บัญชีที่ใช้เดินอัตโนมัติ");
     S.myId = account.id;
-    log("ล็อกอินบัญชี: " + S.myId, "ok");
+    log("ล็อกอินบัญชี: " + S.myId + " — " + accountKind(account), "ok");
+    if (!S.solo.isBot) log("บัญชีผู้เล่น: ต้องเป็นเกมที่บัญชีนี้เล่นอยู่ และ Token ต้องมีสิทธิ์ board:play", "warn");
   } catch (e){
     log(e.message, "err");
     setStatus(e.message, "bad");
@@ -1215,9 +1231,8 @@ async function startDuel(action){
   try {
     const white = await getLichessAccount("w");
     const black = await getLichessAccount("b");
-    if (white.id === black.id) throw new Error("Token ทั้งสองเป็นบัญชีเดียวกัน ต้องใช้ BOT คนละบัญชี");
-    requireBotAccount(white, "บัญชีฝ่ายขาว");
-    requireBotAccount(black, "บัญชีฝ่ายดำ");
+    if (white.id === black.id) throw new Error("Token ทั้งสองเป็นบัญชีเดียวกัน ต้องใช้คนละบัญชี");
+    log(`ฝ่ายขาว: ${white.id} — ${accountKind(white)} · ฝ่ายดำ: ${black.id} — ${accountKind(black)}`, "ok");
   } catch (e){
     log("เชื่อมต่อเกม AI vs AI ไม่สำเร็จ: " + e.message, "err");
     S.running = false;
@@ -1239,7 +1254,6 @@ async function startDuel(action){
 }
 
 async function createDuelGame(){
-  const colorName = c => c === "w" ? "ขาว" : "ดำ";
   const readJson = async response => {
     const text = await response.text().catch(() => "");
     let data = null;
@@ -1247,12 +1261,11 @@ async function createDuelGame(){
     return { data, text };
   };
   try {
-    setStatus("กำลังตรวจสอบบัญชี BOT ทั้งสองฝ่าย…", "live");
+    setStatus("กำลังตรวจสอบบัญชีทั้งสองฝ่าย…", "live");
     const white = await getLichessAccount("w");
     const black = await getLichessAccount("b");
-    if (white.id === black.id) throw new Error("Token ทั้งสองเป็นบัญชีเดียวกัน ต้องใช้ BOT คนละบัญชี");
-    requireBotAccount(white, "บัญชีฝ่ายขาว");
-    requireBotAccount(black, "บัญชีฝ่ายดำ");
+    if (white.id === black.id) throw new Error("Token ทั้งสองเป็นบัญชีเดียวกัน ต้องใช้คนละบัญชี");
+    log(`ฝ่ายขาว: ${white.id} — ${accountKind(white)} · ฝ่ายดำ: ${black.id} — ${accountKind(black)}`, "ok");
     const opponent = $("#d-opp");
     if (opponent) opponent.value = black.id;
 
@@ -1272,7 +1285,7 @@ async function createDuelGame(){
     }, "w");
     const { data: challenge, text: createText } = await readJson(created);
     if (!created.ok || !challenge || !challenge.id){
-      throw new Error(`สร้างคำท้าไม่ผ่าน HTTP ${created.status}${createText ? " — " + createText.slice(0, 180) : ""}`);
+      throw new Error(`สร้างคำท้าไม่ผ่าน HTTP ${created.status}${createText ? " — " + createText.slice(0, 180) : ""}${scopeHint(created.status, white.title === "BOT")}`);
     }
 
     log(`สร้างเกมแล้ว: ${white.id} (ขาว) ท้า ${black.id} (ดำ) — ${challenge.id}`, "ok");
@@ -1280,7 +1293,7 @@ async function createDuelGame(){
     const accepted = await lichess(`/api/challenge/${encodeURIComponent(challenge.id)}/accept`, { method: "POST" }, "b");
     const { data: acceptData, text: acceptText } = await readJson(accepted);
     if (!accepted.ok || (acceptData && acceptData.ok === false)){
-      throw new Error(`รับคำท้าไม่ผ่าน HTTP ${accepted.status}${acceptText ? " — " + acceptText.slice(0, 180) : ""}`);
+      throw new Error(`รับคำท้าไม่ผ่าน HTTP ${accepted.status}${acceptText ? " — " + acceptText.slice(0, 180) : ""}${scopeHint(accepted.status, black.title === "BOT")}`);
     }
 
     S.gameId = challenge.id;
@@ -1310,16 +1323,16 @@ async function streamGame(){
       const ctrl = new AbortController();
       S.streamCtrl = ctrl;
       try {
-        // A remote AI-vs-AI game needs one participant token for its shared stream.
+        // เกม AI vs AI ใช้สตรีมเส้นเดียวของฝ่ายขาว
         const streamColor = S.ui === "duel" ? "w" : undefined;
-        const res = await lichess(`/api/bot/game/stream/${S.gameId}`, { signal: ctrl.signal }, streamColor);
+        const res = await lichess(`${apiBase(streamColor)}/stream/${S.gameId}`, { signal: ctrl.signal }, streamColor);
         if (!res.ok){
           const body = await res.text().catch(() => "");
           const detail = body ? " — " + body.slice(0, 180) : "";
           const message = "สตรีม Lichess ตอบ HTTP " + res.status + detail;
           log(message, "err");
           setStatus(res.status === 401 || res.status === 403
-            ? "Token ไม่มีสิทธิ์ bot:play หรือบัญชีนี้ไม่ใช่ BOT"
+            ? "Token ไม่มีสิทธิ์พอ" + scopeHint(res.status, isBotSide(streamColor))
             : "เปิดสตรีมเกมไม่ได้ — ตรวจ Game ID และบัญชีที่เข้าร่วม", "bad");
           pill("เชื่อมต่อไม่ได้", "err");
           if ([400, 401, 403, 404].includes(res.status)){
@@ -1544,11 +1557,11 @@ async function maybeMove(){
     } else {
       for (let attempt = 0; attempt < 2 && !ok; attempt++){
         try {
-          const res = await lichess(`/api/bot/game/${S.gameId}/move/${uci}`, { method: "POST" }, color);
+          const res = await lichess(`${apiBase(color)}/${S.gameId}/move/${uci}`, { method: "POST" }, color);
           const payload = await res.json().catch(() => null);
           if (res.ok && !(payload && payload.ok === false)){ ok = true; break; }
           const detail = payload && (payload.error || payload.message || payload.ok === false && "ok=false");
-          log("Lichess ไม่รับหมาก " + uci + ": HTTP " + res.status + (detail ? " — " + (typeof detail === "string" ? detail : JSON.stringify(detail)) : ""), "warn");
+          log("Lichess ไม่รับหมาก " + uci + ": HTTP " + res.status + (detail ? " — " + (typeof detail === "string" ? detail : JSON.stringify(detail)) : "") + scopeHint(res.status, isBotSide(color)), "warn");
           if (res.status === 400 || res.status === 401 || res.status === 403 || (payload && payload.ok === false)){
             break;
           }
@@ -1606,8 +1619,8 @@ async function gameAction(kind){
   if (!S.gameId) return log("ยังไม่มีเกมให้ส่งคำสั่ง", "warn");
   const color = S.ui === "duel" ? (S.game ? S.game.turn() : "w") : (S.myColor || undefined);
   try {
-    const r = await lichess(`/api/bot/game/${S.gameId}/${kind}`, { method: "POST" }, color);
-    log(r.ok ? `ส่งคำสั่ง ${kind} แล้ว` : `คำสั่ง ${kind} ไม่ผ่าน ${r.status}`, r.ok ? "ok" : "err");
+    const r = await lichess(`${apiBase(color)}/${S.gameId}/${kind}`, { method: "POST" }, color);
+    log(r.ok ? `ส่งคำสั่ง ${kind} แล้ว` : `คำสั่ง ${kind} ไม่ผ่าน ${r.status}${scopeHint(r.status, isBotSide(color))}`, r.ok ? "ok" : "err");
   } catch (e){
     log("คำสั่ง " + kind + " ผิดพลาด: " + e.message, "err");
   }
@@ -1757,6 +1770,17 @@ on("#btn-test-sf", "click", async () => {
     if (button) button.disabled = false;
   }
 });
+on("#btn-check-token", "click", async () => {
+  readForm();
+  if (!S.token) return log("ยังไม่ได้ใส่ Token", "warn");
+  try {
+    const account = await getLichessAccount();
+    log(`Token ใช้ได้: ${account.id} — ${accountKind(account)}`, "ok");
+    if (!S.solo.isBot) log("บัญชีผู้เล่น: Token ต้องมีสิทธิ์ board:play และต้องเป็นเกมที่บัญชีนี้เล่นอยู่", "warn");
+  } catch (e){
+    log(e.message, "err");
+  }
+});
 on("#in-depth", "input", e => {
   S.depth = Number(e.target.value);
   setTxt("#depth-val", e.target.value);
@@ -1818,7 +1842,11 @@ on("#d-b-token", "blur", async () => {
   if (!t) return;
   try {
     const r = await fetch("https://lichess.org/api/account", { headers: { Authorization: "Bearer " + t } });
-    if (r.ok) setTxt("#d-opp", (await r.json()).id);
+    if (r.ok){
+      const acc = await r.json();
+      setTxt("#d-opp", acc.id);
+      log(`Token ฝ่ายดำใช้ได้: ${acc.id} — ${accountKind(acc)}`, "ok");
+    }
   } catch {}
 });
 
