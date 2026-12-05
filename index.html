@@ -290,9 +290,20 @@
           <label><input type="checkbox" id="d-local"> เล่นในเครื่อง (ไม่ใช้ Lichess)</label>
         </div>
         <div class="field">
-          <label for="d-link">ลิงก์เกม Lichess (AI vs AI ระยะไกล)</label>
+          <label for="d-clock">เวลาเกมใหม่บน Lichess</label>
+          <select id="d-clock">
+            <option value="180,2" selected>3 นาที + 2 วินาที</option>
+            <option value="180,0">3 นาที + 0 วินาที</option>
+            <option value="300,0">5 นาที + 0 วินาที</option>
+            <option value="300,3">5 นาที + 3 วินาที</option>
+          </select>
+          <div class="hint">สร้างเกมแบบไม่จัดอันดับ ระหว่างบัญชี BOT ฝ่ายขาวและดำ</div>
+        </div>
+        <div class="field">
+          <label for="d-link">ลิงก์เกม Lichess ที่มีอยู่ (เลือกใช้ได้)</label>
           <input type="text" id="d-link" spellcheck="false" placeholder="https://lichess.org/XXXXXXXX" autocomplete="off">
-          <div class="hint">ใส่ลิงก์เกมที่เริ่มแล้วและมีบัญชีทั้งสองฝ่ายเข้าร่วม ปิด “เล่นในเครื่อง” เพื่อส่งหมากไป Lichess</div>
+          <div class="hint">ปุ่มหลักจะสร้างเกมใหม่ให้อัตโนมัติ หากมีเกมเริ่มแล้วและต้องการเข้าเกมนั้น ให้ใช้ปุ่มด้านล่าง</div>
+          <div class="chips"><button class="chip" id="btn-join-duel" type="button">เชื่อมต่อเกมที่มีอยู่</button></div>
         </div>
         <div class="grid-2">
           <div class="field">
@@ -304,8 +315,9 @@
             <input type="password" id="d-b-token" spellcheck="false" autocomplete="off">
           </div>
         </div>
+        <div class="hint">Token ของ BOT ทั้งสองบัญชีต้องมีสิทธิ์ board:play และ challenge:write</div>
         <div class="field">
-          <label for="d-opp">บัญชีคู่แข่ง (เติมอัตโนมัติ)</label>
+          <label for="d-opp">บัญชีฝ่ายดำ (เติมอัตโนมัติจาก Token)</label>
           <input type="text" id="d-opp" spellcheck="false">
         </div>
         <div class="field">
@@ -1062,7 +1074,7 @@ async function lichess(path, opts, color){
   });
 }
 
-function validate(){
+function validate(action){
   const errs = [];
   if (!window.Chess) errs.push("ไลบรารีหมากรุกกำลังโหลด");
   if (S.mode !== "engine"){
@@ -1073,8 +1085,8 @@ function validate(){
   }
   const link = $(S.ui === "duel" ? "#d-link" : "#in-link");
   if (S.ui === "duel"){
-    if (!S.duelLocal && (!S.sides.w.token || !S.sides.b.token)) errs.push("ต้องใส่ Token ทั้งฝ่ายขาวและฝ่ายดำ");
-    if (!S.duelLocal && !(link && link.value.trim())) errs.push("โหมด AI vs AI ผ่าน Lichess ต้องวางลิงก์เกม");
+    if (!S.duelLocal && (!S.sides.w.token || !S.sides.b.token)) errs.push("ต้องใส่ Token ของบัญชี BOT ทั้งฝ่ายขาวและฝ่ายดำ");
+    if (!S.duelLocal && action === "join" && !(link && link.value.trim())) errs.push("วางลิงก์เกมที่เริ่มแล้วก่อนกดเชื่อมต่อ");
   } else {
     if (!S.token) errs.push("ยังไม่ได้ใส่ Lichess Token (กด ⚙️ ตั้งค่า)");
     if (!(link && link.value.trim())) errs.push("กรุณาวางลิงก์เกม Lichess");
@@ -1106,9 +1118,9 @@ function readForm(){
   S.stat = { ai: 0, repair: 0, engine: 0 };
 }
 
-async function start(){
+async function start(action){
   readForm();
-  const errs = validate();
+  const errs = validate(action);
   if (errs.length){
     log("✗ " + errs[0], "err");
     setStatus(errs[0], "bad");
@@ -1119,7 +1131,7 @@ async function start(){
     setStatus("โหลด chess.js ไม่สำเร็จ", "bad");
     return;
   }
-  if (S.ui === "duel") return startDuel();
+  if (S.ui === "duel") return startDuel(action);
   return startSolo();
 }
 
@@ -1159,7 +1171,7 @@ async function startSolo(){
   streamGame();
 }
 
-async function startDuel(){
+async function startDuel(action){
   S.sides.w.dead.clear();
   S.sides.b.dead.clear();
   S.sides.w.good = null;
@@ -1180,6 +1192,7 @@ async function startDuel(){
     return maybeMove();
   }
 
+  if (action !== "join") return createDuelGame();
   const link = $("#d-link");
   const id = extractGameId(link ? link.value.trim() : "");
   if (!id){
@@ -1189,8 +1202,77 @@ async function startDuel(){
   S.gameId = id;
   pill("เชื่อมต่อ", "warn");
   setStatus("กำลังเชื่อมต่อเกม AI vs AI…");
-
   streamGame();
+}
+
+async function createDuelGame(){
+  const colorName = c => c === "w" ? "ขาว" : "ดำ";
+  const readJson = async response => {
+    const text = await response.text().catch(() => "");
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch {}
+    return { data, text };
+  };
+  try {
+    setStatus("กำลังตรวจสอบบัญชี BOT ทั้งสองฝ่าย…", "live");
+    const getAccount = async color => {
+      const response = await lichess("/api/account", {}, color);
+      const { data, text } = await readJson(response);
+      if (!response.ok || !data || !data.id){
+        throw new Error(`ตรวจ Token ฝ่าย${colorName(color)} ไม่ผ่าน HTTP ${response.status}${text ? " — " + text.slice(0, 160) : ""}`);
+      }
+      return data;
+    };
+    const white = await getAccount("w");
+    const black = await getAccount("b");
+    if (white.id === black.id) throw new Error("Token ทั้งสองเป็นบัญชีเดียวกัน ต้องใช้ BOT คนละบัญชี");
+    if (white.title !== "BOT" || black.title !== "BOT") throw new Error("การสร้างเกมอัตโนมัติต้องใช้บัญชี Lichess ที่เป็น BOT ทั้งสองฝ่าย");
+    const opponent = $("#d-opp");
+    if (opponent) opponent.value = black.id;
+
+    const [limit, increment] = (($('#d-clock') && $('#d-clock').value) || "180,2").split(",");
+    const body = new URLSearchParams({
+      "clock.limit": limit,
+      "clock.increment": increment,
+      rated: "false",
+      color: "white",
+      variant: "standard"
+    });
+    setStatus(`กำลังสร้างเกม ${white.id} vs ${black.id} บน Lichess…`, "live");
+    const created = await lichess(`/api/challenge/${encodeURIComponent(black.id)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    }, "w");
+    const { data: challenge, text: createText } = await readJson(created);
+    if (!created.ok || !challenge || !challenge.id){
+      throw new Error(`สร้างคำท้าไม่ผ่าน HTTP ${created.status}${createText ? " — " + createText.slice(0, 180) : ""}`);
+    }
+
+    log(`สร้างเกมแล้ว: ${white.id} (ขาว) ท้า ${black.id} (ดำ) — ${challenge.id}`, "ok");
+    setStatus("กำลังให้บัญชีฝ่ายดำรับคำท้า…", "live");
+    const accepted = await lichess(`/api/challenge/${encodeURIComponent(challenge.id)}/accept`, { method: "POST" }, "b");
+    const { data: acceptData, text: acceptText } = await readJson(accepted);
+    if (!accepted.ok || (acceptData && acceptData.ok === false)){
+      throw new Error(`รับคำท้าไม่ผ่าน HTTP ${accepted.status}${acceptText ? " — " + acceptText.slice(0, 180) : ""}`);
+    }
+
+    S.gameId = challenge.id;
+    const gameLink = challenge.url || `https://lichess.org/game/${challenge.id}`;
+    const link = $("#d-link");
+    if (link) link.value = gameLink;
+    LS.set("lp_dlink", gameLink);
+    log(`ฝ่ายดำรับคำท้าแล้ว — เริ่มเกม ${gameLink}`, "ok");
+    pill("เชื่อมต่อ", "warn");
+    setStatus("เกมเริ่มแล้ว กำลังรับกระดานจาก Lichess…", "live");
+    streamGame();
+  } catch (e){
+    log("สร้างเกม AI vs AI ไม่สำเร็จ: " + e.message, "err");
+    S.running = false;
+    toggleControls(false);
+    pill("สร้างเกมไม่ได้", "err");
+    setStatus(e.message, "bad");
+  }
 }
 
 async function streamGame(){
@@ -1567,7 +1649,9 @@ function setUi(which){
 }
 function updateDuelStartLabel(){
   const local = !!( $("#d-local") && $("#d-local").checked );
-  setTxt("#btn-start-duel", local ? "เริ่ม AI vs AI ในเครื่อง" : "เริ่ม AI vs AI บน Lichess");
+  setTxt("#btn-start-duel", local ? "เริ่ม AI vs AI ในเครื่อง" : "สร้างเกม AI vs AI บน Lichess");
+  const join = $("#btn-join-duel");
+  if (join) join.disabled = local;
 }
 
 /* ---------- Wiring ---------- */
@@ -1582,7 +1666,8 @@ window.addEventListener("unhandledrejection", e => {
 on("#tab-solo", "click", () => setUi("solo"));
 on("#tab-duel", "click", () => setUi("duel"));
 on("#btn-start", "click", start);
-on("#btn-start-duel", "click", start);
+on("#btn-start-duel", "click", () => start("create"));
+on("#btn-join-duel", "click", () => { closeDrawer(); start("join"); });
 
 on("#btn-pause", "click", () => {
   S.paused = !S.paused;
