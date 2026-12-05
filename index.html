@@ -171,7 +171,7 @@
       </div>
 
       <div class="quick-bar">
-        <button class="btn primary hidden" id="btn-start-duel" style="flex:1">เริ่มแข่ง AI vs AI</button>
+        <button class="btn primary hidden" id="btn-start-duel" style="flex:1">เริ่ม AI vs AI บน Lichess</button>
         <button class="btn danger" id="btn-resign" disabled>ยอมแพ้</button>
         <button class="btn danger" id="btn-abort" disabled>ยกเลิกเกม</button>
         <button class="btn" id="btn-pgn" title="คัดลอก PGN">📋 คัดลอก PGN</button>
@@ -288,6 +288,11 @@
         <div class="box-sub-title">AI vs AI</div>
         <div class="field">
           <label><input type="checkbox" id="d-local"> เล่นในเครื่อง (ไม่ใช้ Lichess)</label>
+        </div>
+        <div class="field">
+          <label for="d-link">ลิงก์เกม Lichess (AI vs AI ระยะไกล)</label>
+          <input type="text" id="d-link" spellcheck="false" placeholder="https://lichess.org/XXXXXXXX" autocomplete="off">
+          <div class="hint">ใส่ลิงก์เกมที่เริ่มแล้วและมีบัญชีทั้งสองฝ่ายเข้าร่วม ปิด “เล่นในเครื่อง” เพื่อส่งหมากไป Lichess</div>
         </div>
         <div class="grid-2">
           <div class="field">
@@ -1066,7 +1071,7 @@ function validate(){
       if (!S.sides.b.models.length) errs.push("ยังไม่ได้เลือกโมเดลฝ่ายดำ");
     } else if (!S.solo.models.length) errs.push("ยังไม่ได้เลือกโมเดล AI (กด ⚙️ ตั้งค่า)");
   }
-  const link = $("#in-link");
+  const link = $(S.ui === "duel" ? "#d-link" : "#in-link");
   if (S.ui === "duel"){
     if (!S.duelLocal && (!S.sides.w.token || !S.sides.b.token)) errs.push("ต้องใส่ Token ทั้งฝ่ายขาวและฝ่ายดำ");
     if (!S.duelLocal && !(link && link.value.trim())) errs.push("โหมด AI vs AI ผ่าน Lichess ต้องวางลิงก์เกม");
@@ -1151,14 +1156,6 @@ async function startSolo(){
     return stop();
   }
 
-  try {
-    const probe = await fetch("https://lichess.org/api/game/" + id);
-    if (probe.status === 404){
-      const acc = await lichess("/api/challenge/" + id + "/accept", { method: "POST" });
-      if (acc.ok) log("ตอบรับคำท้าแล้ว", "ok");
-      else log("ตอบรับคำท้าไม่ผ่าน " + acc.status, "warn");
-    }
-  } catch (e){ log("ตรวจเกมไม่ผ่าน: " + e.message, "warn"); }
   streamGame();
 }
 
@@ -1178,12 +1175,12 @@ async function startDuel(){
     S.game = new Chess();
     pill("เล่น", "on");
     setStatus("AI กำลังแข่งขันกัน (ในเครื่อง)…", "live");
-    log("เริ่มเกม AI vs AI ในเครื่อง", "ok");
+    log("เริ่มเกม AI vs AI ในเครื่องเท่านั้น — ไม่มีการส่งหมากไป Lichess", "ok");
     render();
     return maybeMove();
   }
 
-  const link = $("#in-link");
+  const link = $("#d-link");
   const id = extractGameId(link ? link.value.trim() : "");
   if (!id){
     setStatus("รูปแบบลิงก์เกมไม่ถูกต้อง", "bad");
@@ -1193,14 +1190,6 @@ async function startDuel(){
   pill("เชื่อมต่อ", "warn");
   setStatus("กำลังเชื่อมต่อเกม AI vs AI…");
 
-  try {
-    const probe = await fetch("https://lichess.org/api/game/" + id);
-    if (probe.status === 404){
-      const acc = await lichess("/api/challenge/" + id + "/accept", { method: "POST" }, "w");
-      if (acc.ok) log("ตอบรับคำท้าด้วยบัญชีฝ่ายขาวแล้ว", "ok");
-      else log("ตอบรับคำท้าไม่ผ่าน " + acc.status, "warn");
-    }
-  } catch (e){ log("ตรวจเกมไม่ผ่าน: " + e.message, "warn"); }
   streamGame();
 }
 
@@ -1213,8 +1202,25 @@ async function streamGame(){
       const ctrl = new AbortController();
       S.streamCtrl = ctrl;
       try {
-        const res = await lichess(`/api/board/game/stream/${S.gameId}`, { signal: ctrl.signal });
-        if (!res.ok) throw new Error("สตรีมตอบ " + res.status);
+        // A remote AI-vs-AI game needs one participant token for its shared stream.
+        const streamColor = S.ui === "duel" ? "w" : undefined;
+        const res = await lichess(`/api/board/game/stream/${S.gameId}`, { signal: ctrl.signal }, streamColor);
+        if (!res.ok){
+          const body = await res.text().catch(() => "");
+          const detail = body ? " — " + body.slice(0, 180) : "";
+          const message = "สตรีม Lichess ตอบ HTTP " + res.status + detail;
+          log(message, "err");
+          setStatus(res.status === 401 || res.status === 403
+            ? "Token ไม่มีสิทธิ์ Board API หรือบัญชีนี้ไม่ได้รับอนุญาต"
+            : "เปิดสตรีมเกมไม่ได้ — ตรวจ Game ID และบัญชีที่เข้าร่วม", "bad");
+          pill("เชื่อมต่อไม่ได้", "err");
+          if ([400, 401, 403, 404].includes(res.status)){
+            S.running = false;
+            toggleControls(false);
+            break;
+          }
+          throw new Error(message);
+        }
         backoff = 1000;
         const reader = res.body.getReader();
         const dec = new TextDecoder();
@@ -1552,11 +1558,16 @@ function setUi(which){
   tog("#tab-duel", "on", which === "duel");
   show("#solo-bar", which === "solo");
   show("#btn-start-duel", which === "duel");
+  updateDuelStartLabel();
   show("#set-solo", which === "solo");
   show("#set-duel", which === "duel");
   LS.set("lp_ui", which);
   renderAllPickers();
   render();
+}
+function updateDuelStartLabel(){
+  const local = !!( $("#d-local") && $("#d-local").checked );
+  setTxt("#btn-start-duel", local ? "เริ่ม AI vs AI ในเครื่อง" : "เริ่ม AI vs AI บน Lichess");
 }
 
 /* ---------- Wiring ---------- */
@@ -1647,6 +1658,7 @@ on("#in-trail", "input", e => {
 on("#d-local", "change", e => {
   S.duelLocal = e.target.checked;
   LS.set("lp_dlocal", e.target.checked ? "1" : "");
+  updateDuelStartLabel();
 });
 
 for (const t of ["solo", "w", "b"]){
@@ -1683,6 +1695,7 @@ on("#in-link", "input", () => {
   linkTimer = setTimeout(() => { if (!S.running) start(); }, 700);
 });
 on("#in-link", "keydown", e => { if (e.key === "Enter" && !S.running) start(); });
+on("#d-link", "input", e => LS.set("lp_dlink", e.target.value.trim()));
 on("#in-token", "blur", () => {
   const el = $("#in-token");
   S.token = el ? el.value.trim() : "";
@@ -1716,6 +1729,7 @@ function boot(){
     fill("#in-trail", LS.get("lp_trail", "14"));
     fill("#d-w-token", LS.get("lp_dw", ""));
     fill("#d-b-token", LS.get("lp_db", ""));
+    fill("#d-link", LS.get("lp_dlink", ""));
 
     const dl = $("#d-local");
     if (dl) dl.checked = LS.get("lp_dlocal", "") === "1";
