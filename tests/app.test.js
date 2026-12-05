@@ -1,7 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
 const modelsHandler = require("../api/models.js");
 const chatHandler = require("../api/chat.js");
+const appHtml = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
 
 function responseStub() {
   return {
@@ -136,4 +139,24 @@ test("chess.js bundle exposes game constructor and legal moves", () => {
     if (oldWindow === undefined) delete global.window;
     else global.window = oldWindow;
   }
+});
+
+test("automatic Lichess engine play accepts BOT accounts and rejects ordinary player accounts", () => {
+  const definition = appHtml.match(/function isBotAccount\(account\)\{[\s\S]*?\n\}/);
+  assert.ok(definition, "isBotAccount guard exists in the app");
+  const isBotAccount = vm.runInNewContext(`${definition[0]}\nisBotAccount;`);
+  assert.equal(isBotAccount({ id: "engine-bot", title: "BOT" }), true);
+  assert.equal(isBotAccount({ id: "regular-player", title: "GM" }), false);
+  assert.equal(isBotAccount({ id: "regular-player" }), false);
+  assert.match(appHtml, /requireBotAccount\(account, "บัญชีที่ใช้เดินอัตโนมัติ"\)/);
+  assert.match(appHtml, /requireBotAccount\(white, "บัญชีฝ่ายขาว"\)/);
+  assert.match(appHtml, /requireBotAccount\(black, "บัญชีฝ่ายดำ"\)/);
+});
+
+test("automatic Lichess play streams and submits moves through the Bot API", () => {
+  assert.match(appHtml, /\/api\/bot\/game\/stream\/\$\{S\.gameId\}/);
+  assert.match(appHtml, /\/api\/bot\/game\/\$\{S\.gameId\}\/move\/\$\{uci\}/);
+  assert.match(appHtml, /\/api\/bot\/game\/\$\{S\.gameId\}\/\$\{kind\}/);
+  assert.match(appHtml, /bot:play/);
+  assert.doesNotMatch(appHtml, /\/api\/board\/game\//);
 });
